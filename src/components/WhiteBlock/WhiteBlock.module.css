@@ -1,0 +1,19 @@
+/* Solid white, above the hero's content (pinned underneath for the rest of the page), so
+   that stays covered. */
+.block {
+  position: relative;
+  z-index: 2;
+  height: 1400px;
+  background: var(--color-white);
+}
+
+/* White behind the logos' band's fade too, so the hero's content doesn't show through it. */
+.block::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--clients-fade-inside);
+  background: var(--color-white);
+}

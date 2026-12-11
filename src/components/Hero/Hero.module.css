@@ -22,14 +22,25 @@
 /* The first screen holds the hero — the gradient — and, under its curve, the client logos.
    The hero is the screen's height less the logos' band — curve → logos (--clients-gap), the
    logos (--clients-row), logos → fold (--clients-end) — plus --hero-extra, by which the band
-   runs past the first screen. */
+   runs past the first screen. (The two change together: a smaller gap with a smaller extra
+   keeps the hero — and the gradient — the same size, and brings the logos up to the curve.) */
 .hero,
 .clients {
-  --clients-gap: var(--space-48);
+  --clients-gap: var(--space-24);
   --clients-row: var(--space-32);
   --clients-end: var(--space-32);
   --clients-h: calc(var(--clients-gap) + var(--clients-row) + var(--clients-end));
-  --hero-extra: var(--space-48);
+  --hero-extra: var(--space-24);
+}
+
+/* How far the first screen sits above its natural place: the content (.band) by
+   --content-lift, the gradient's bottom curve (.backdrop) by --gradient-lift, 48px more —
+   and with the curve, the horizon, the logos and the rest of the page. */
+.hero,
+.backdrop,
+.horizon {
+  --content-lift: calc(var(--space-40) + var(--space-48)); /* 88px */
+  --gradient-lift: calc(var(--content-lift) + var(--space-48)); /* 136px */
 }
 
 .hero {
@@ -65,33 +76,51 @@
   }
 }
 
-/* Elliptical gradient — radii and centre are relative to the hero's box, so the curve keeps
-   the artboard's proportions at every viewport size.
-   --glow-size is animated by useHeroIntro (0% → 103.78%) to grow the gradient from its centre. */
+/* The gradient — a perfect circle — and its box (.backdrop, and .horizon over it), which runs
+   from the page's top edge down to the gradient's bottom curve: the hero's height less
+   --gradient-lift (136px). The horizon, the logos and the rest of the page follow it.
+   The circle's bottom sits on the box's bottom edge; its radius, --glow-r, is set by Hero.jsx
+   (from gradient.js, which shares all of this geometry): 1.25 × the screen's width, or the
+   box's height if that's more — so its centre is above the screen, or on its top edge.
+   Its colours run down the centre line, from the box's top edge to its bottom curve: each
+   stop sits (1 - its share of the way down) × the box's height in from the rim. (So the
+   darkest colour is at the top of the screen, and the rim keeps its width, however far
+   above the screen the centre is.)
+   --glow (0 → 1) scales all of it — radius, centre and stops — about the middle of the
+   box's top edge: animated by useHeroIntro, it emerges there, its centre rising as it grows,
+   a part of the same circle all the way. */
+.backdrop,
+.horizon {
+  --glow-h: calc(var(--hero-h, 100svh) - var(--gradient-lift));
+  --glow-radius: calc(var(--glow, 1) * var(--glow-r, 125vw));
+  --glow-span: calc(var(--glow, 1) * var(--glow-h)); /* top edge → rim */
+  --glow-circle: circle var(--glow-radius) at 50% calc(var(--glow-span) - var(--glow-radius));
+}
+
 .backdrop {
   position: relative;
   z-index: 0;
-  height: var(--hero-h, 100svh);
+  height: var(--glow-h);
   margin-top: calc(-1 * var(--hero-h, 100svh));
   background:
     radial-gradient(
-      var(--glow-size, 103.78%) var(--glow-size, 103.78%) at 50% -3.78%,
-      rgb(3 4 94) 0%,
-      rgb(3 19 105) 10%,
-      rgb(3 33 116) 20%,
-      rgb(2 62 138) 40%,
-      rgb(1 91 160) 57.5%,
-      rgb(0 119 182) 75%,
-      rgb(0 150 199) 87.5%,
-      rgb(0 180 216) 93.75%,
-      rgb(18 186 219) 94.531%,
-      rgb(36 191 222) 95.313%,
-      rgb(72 202 228) 96.875%,
-      rgb(108 213 234) 97.656%,
-      rgb(144 224 239) 98.438%,
-      rgb(173 232 244) 99.219%,
-      rgb(214 244 250) 99.609%,
-      rgb(255 255 255) 100%
+      var(--glow-circle),
+      rgb(3 4 94) calc(var(--glow-radius) - var(--glow-span)),
+      rgb(3 19 105) calc(var(--glow-radius) - 0.9 * var(--glow-span)),
+      rgb(3 33 116) calc(var(--glow-radius) - 0.8 * var(--glow-span)),
+      rgb(2 62 138) calc(var(--glow-radius) - 0.6 * var(--glow-span)),
+      rgb(1 91 160) calc(var(--glow-radius) - 0.425 * var(--glow-span)),
+      rgb(0 119 182) calc(var(--glow-radius) - 0.25 * var(--glow-span)),
+      rgb(0 150 199) calc(var(--glow-radius) - 0.125 * var(--glow-span)),
+      rgb(0 180 216) calc(var(--glow-radius) - 0.0625 * var(--glow-span)),
+      rgb(18 186 219) calc(var(--glow-radius) - 0.05469 * var(--glow-span)),
+      rgb(36 191 222) calc(var(--glow-radius) - 0.04687 * var(--glow-span)),
+      rgb(72 202 228) calc(var(--glow-radius) - 0.03125 * var(--glow-span)),
+      rgb(108 213 234) calc(var(--glow-radius) - 0.02344 * var(--glow-span)),
+      rgb(144 224 239) calc(var(--glow-radius) - 0.01562 * var(--glow-span)),
+      rgb(173 232 244) calc(var(--glow-radius) - 0.00781 * var(--glow-span)),
+      rgb(214 244 250) calc(var(--glow-radius) - 0.00391 * var(--glow-span)),
+      rgb(255 255 255) var(--glow-radius)
     ),
     var(--color-white);
 }
@@ -99,32 +128,32 @@
 /* The horizon: the gradient's bottom curve — its cyan rim and the white beyond — drawn
    again above the content. It moves with the backdrop, with the same geometry and colours,
    so the two always read as one gradient; the content just slips under its curve.
-   Inside 86% of the radius it's transparent (and clipped away, so the content below stays
+   Above 86% of the way down it's transparent (and clipped away, so the content below stays
    clickable); from there it fades in to fully opaque by the cyan band, so content passing
    under it fades out. The fade is split into short steps so the browser's colour/alpha
    blending can't drift from the backdrop. */
 .horizon {
   position: relative;
   z-index: 2;
-  height: var(--hero-h, 100svh);
-  margin-top: calc(-1 * var(--hero-h, 100svh));
+  height: var(--glow-h);
+  margin-top: calc(-1 * var(--glow-h));
   clip-path: url(#horizon-hit);
   background: radial-gradient(
-    var(--glow-size, 103.78%) var(--glow-size, 103.78%) at 50% -3.78%,
-    rgb(0 146 197 / 0) 86%,
-    rgb(0 150 199 / 0.19) 87.5%,
-    rgb(0 158 203 / 0.4) 89.063%,
-    rgb(0 165 208 / 0.6) 90.625%,
-    rgb(0 173 212 / 0.8) 92.188%,
-    rgb(0 180 216) 93.75%,
-    rgb(18 186 219) 94.531%,
-    rgb(36 191 222) 95.313%,
-    rgb(72 202 228) 96.875%,
-    rgb(108 213 234) 97.656%,
-    rgb(144 224 239) 98.438%,
-    rgb(173 232 244) 99.219%,
-    rgb(214 244 250) 99.609%,
-    rgb(255 255 255) 100%
+    var(--glow-circle),
+    rgb(0 146 197 / 0) calc(var(--glow-radius) - 0.14 * var(--glow-span)),
+    rgb(0 150 199 / 0.19) calc(var(--glow-radius) - 0.125 * var(--glow-span)),
+    rgb(0 158 203 / 0.4) calc(var(--glow-radius) - 0.10937 * var(--glow-span)),
+    rgb(0 165 208 / 0.6) calc(var(--glow-radius) - 0.09375 * var(--glow-span)),
+    rgb(0 173 212 / 0.8) calc(var(--glow-radius) - 0.07812 * var(--glow-span)),
+    rgb(0 180 216) calc(var(--glow-radius) - 0.0625 * var(--glow-span)),
+    rgb(18 186 219) calc(var(--glow-radius) - 0.05469 * var(--glow-span)),
+    rgb(36 191 222) calc(var(--glow-radius) - 0.04687 * var(--glow-span)),
+    rgb(72 202 228) calc(var(--glow-radius) - 0.03125 * var(--glow-span)),
+    rgb(108 213 234) calc(var(--glow-radius) - 0.02344 * var(--glow-span)),
+    rgb(144 224 239) calc(var(--glow-radius) - 0.01562 * var(--glow-span)),
+    rgb(173 232 244) calc(var(--glow-radius) - 0.00781 * var(--glow-span)),
+    rgb(214 244 250) calc(var(--glow-radius) - 0.00391 * var(--glow-span)),
+    rgb(255 255 255) var(--glow-radius)
   );
 }
 
@@ -159,6 +188,9 @@
   width: 100%;
   padding-inline: var(--space-24);
   text-align: center;
+  /* --content-lift (88px) higher than its centred place (the gradient, .backdrop, a little
+     more). */
+  translate: 0 calc(-1 * var(--content-lift));
 }
 
 /* ---------- Headline ---------- */
@@ -207,6 +239,67 @@
   width: var(--space-8);
   height: var(--space-8);
   pointer-events: none;
+}
+
+/* ---------- Status ---------- */
+
+/* "open to new opportunities", on a glass tag (GlassTag): label type, after a live light —
+   the "i"'s cyan dot, with a ring pulsing out of it — 14px clear of the text. The light sits
+   in the tag's round left end, and its ripple fills that end (the tag clips it). Centred
+   under the headline, midway between it and the meta blocks (as far from them as the
+   headline is); on desktop, on the meta blocks' last line. */
+.status {
+  --status-pad: var(--space-8); /* above and below the text */
+  justify-self: center;
+  margin-bottom: var(--space-16);
+  padding: var(--status-pad) 20px var(--status-pad) var(--space-16);
+  gap: 14px; /* (off the 4/8 grid, by eye) */
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-lh);
+  letter-spacing: var(--type-label-tracking);
+}
+
+.live {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.live img {
+  position: relative;
+}
+
+/* The ripple, drawn at its widest — a 20px radius — and grown out from the 7px core. */
+.live::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--space-40);
+  height: var(--space-40);
+  margin: calc(-1 * var(--space-40) / 2);
+  border-radius: 50%;
+  background: var(--color-cyan);
+  animation: live-pulse 4s ease-out infinite;
+}
+
+@keyframes live-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(calc(7 / 40)); /* the core's size */
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live::before {
+    display: none;
+  }
 }
 
 /* ---------- Meta blocks ---------- */
@@ -278,7 +371,8 @@
   display: none;
   align-items: center;
   min-width: 0;
-  height: var(--space-32);
+  /* The lines' fork is halfway down; each branch runs 28px out from it. */
+  height: var(--space-56);
   /* Lines keep their native 446px size; on narrower screens the outer, faded end is clipped. */
   overflow-x: clip;
 }
@@ -304,13 +398,44 @@
 
 /* In the flow right after the hero, so they scroll with the gradient and stay just under
    its curve; on the first screen they sit at the bottom, under the gradient's lowest point.
-   Opaque white, and above the pinned hero content like the horizon, so that content stays
-   covered as it scrolls under. */
+   White, and above the pinned hero content like the horizon, so that content stays covered
+   as it scrolls under. Its white fades out around its bottom edge (::after), above the next
+   section (z 3), which reaches up behind the band in white: the statement's content, lagging
+   behind its section as it scrolls, comes out softly through that fade. */
 .clients {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   padding: var(--clients-gap) 0 var(--clients-end);
-  background: var(--color-white);
+  /* White down to where the fade begins. */
+  background: linear-gradient(var(--color-white), var(--color-white)) top / 100%
+    calc(100% - var(--clients-fade-inside)) no-repeat;
+}
+
+/* The fade: white → clear, from the band's last 32px to 24px past its bottom (index.css).
+   Eased at both ends (smoothstep), so nothing passing under it shows a line where it starts
+   or ends, as a straight ramp would. Under the logos (z -1), should a tilted one dip into it. */
+.clients::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: calc(100% - var(--clients-fade-inside));
+  height: calc(var(--clients-fade-inside) + var(--clients-fade-below));
+  background: linear-gradient(
+    rgb(255 255 255 / 1),
+    rgb(255 255 255 / 0.972) 10%,
+    rgb(255 255 255 / 0.896) 20%,
+    rgb(255 255 255 / 0.784) 30%,
+    rgb(255 255 255 / 0.648) 40%,
+    rgb(255 255 255 / 0.5) 50%,
+    rgb(255 255 255 / 0.352) 60%,
+    rgb(255 255 255 / 0.216) 70%,
+    rgb(255 255 255 / 0.104) 80%,
+    rgb(255 255 255 / 0.028) 90%,
+    rgb(255 255 255 / 0)
+  );
+  pointer-events: none;
 }
 
 /* The logos travel along the curve (Hero.jsx), rising towards the screen edges by up to
@@ -406,7 +531,9 @@
     text-align: left;
   }
 
-  .title {
+  /* The headline, then the status, each across both columns; the meta blocks below. */
+  .title,
+  .status {
     grid-column: 1 / -1;
     margin-bottom: var(--space-32);
   }
@@ -447,20 +574,21 @@
   }
 
   .hi {
-    grid-area: 2 / 1;
-  }
-
-  .links {
-    grid-area: 2 / 2;
-  }
-
-  .work {
     grid-area: 3 / 1;
   }
 
-  .previously {
+  .links {
     grid-area: 3 / 2;
-  }}
+  }
+
+  .work {
+    grid-area: 4 / 1;
+  }
+
+  .previously {
+    grid-area: 4 / 2;
+  }
+}
 
 /* ---------- Desktop ≥ 1120px (Figma artboard: 1512 × 1004) ---------- */
 
@@ -485,12 +613,27 @@
 
   .title {
     grid-area: 2 / 2;
-    /* 112px headline block sits on the 32px line row, centred. */
-    margin: calc(-1 * var(--space-40)) 0;
+    /* 112px headline block sits on the 56px line row, centred (on the lines' fork). */
+    margin: calc((var(--space-56) - var(--space-112)) / 2) 0;
   }
 
+  /* On the last line of "worked across" and "previously" ("B2B SaaS …", "4 yrs of exp"):
+     below their label and first line, in a line of their height. */
+  .status {
+    grid-area: 3 / 2;
+    align-self: start;
+    /* (The pill's padding taken off around it: the text keeps its line, the row its height.) */
+    margin: calc(var(--type-label-lh) + var(--type-body-lh) - var(--status-pad)) 0
+      calc(-1 * var(--status-pad));
+    line-height: var(--type-body-lh);
+    /* The mono label type sits 1px higher in the line than the body type: onto its baseline. */
+    translate: 0 1px;
+  }
+
+  /* 48px in from the band's edges (88px from the screen's, at the band's 40px padding),
+     drawing the blocks in towards the headline. */
   .meta {
-    padding-inline: var(--space-32);
+    padding-inline: var(--space-48);
     white-space: nowrap;
   }
 

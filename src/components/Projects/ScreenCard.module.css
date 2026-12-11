@@ -1,0 +1,82 @@
+.link {
+  display: block;
+  border-radius: var(--frame-radius);
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------- Browser frame ---------- */
+
+.frame {
+  overflow: hidden;
+  border-radius: var(--frame-radius);
+  background: var(--color-white);
+  /* The stroke is a ring (box-shadow spread) rather than a border: browsers round a border
+     under 1px up to 1px, but not a shadow. */
+  box-shadow:
+    0 0 0 var(--frame-stroke) var(--divider),
+    var(--frame-shadow);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--bar-dot-gap);
+  height: var(--bar-height);
+  padding: 0 var(--bar-pad);
+  box-shadow: inset 0 calc(-1 * var(--frame-stroke)) 0 var(--bar-border); /* its bottom line */
+}
+
+.bar span {
+  width: var(--bar-dot);
+  height: var(--bar-dot);
+  border-radius: 50%;
+  background: var(--bar-dot-color);
+}
+
+/* 16:10, reserved before the image loads. */
+.shot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--shot-bg);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform var(--zoom-duration) var(--ease);
+}
+
+.link:hover .image {
+  transform: scale(var(--zoom));
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--placeholder-size);
+  line-height: var(--placeholder-lh);
+  letter-spacing: var(--mono-tracking);
+  color: var(--blue-700);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    transition: none;
+  }
+
+  .link:hover .image {
+    transform: none;
+  }
+}

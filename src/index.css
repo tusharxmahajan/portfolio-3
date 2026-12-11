@@ -58,6 +58,12 @@
   --type-body-lh: 22px;
   --type-body-tracking: 0.2px;
 
+  /* The logos' band's white fades out over 56px around its bottom edge (Hero): the last
+     32px of the band — the space under the logos, so nothing shows through behind them —
+     and 24px past it. The section after it shows its content through the fade (Statement). */
+  --clients-fade-inside: var(--space-32);
+  --clients-fade-below: var(--space-24);
+
   font-family: var(--font-sans);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
@@ -79,6 +85,15 @@ body {
 body {
   min-width: 320px;
   background: var(--color-white);
+}
+
+/* No visible scrollbar — the page still scrolls (wheel, touch, keys). */
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 h1,

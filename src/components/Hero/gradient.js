@@ -1,22 +1,43 @@
-// Geometry of the hero's radial gradient (see .backdrop in Hero.module.css): an ellipse
-// centred at (50%, -3.78%) of the backdrop's box whose radii are --glow-size of the box
-// (103.78% when settled; animated from 0% by the intro). The backdrop scrolls with the
-// page; the horizon (its bottom curve, drawn over the pinned content) shares its geometry.
-export const GRADIENT_SIZE = '103.78%'
-const SETTLED_SIZE = parseFloat(GRADIENT_SIZE)
-const CENTRE_Y = -0.0378
+// Geometry of the hero's radial gradient (see .backdrop in Hero.module.css): a perfect circle.
+// Its box runs from the page's top edge down to the gradient's bottom curve, and the circle's
+// bottom sits on the box's bottom edge, its centre above — far above on wide screens, where
+// the circle is wider than the screen; on the box's top edge at the least.
+// Its colours run down the centre line, from the box's top edge (the darkest) to its bottom
+// curve (the rim): a colour stop at `p` (0–1) of that is `r - (1 - p) × height` from the
+// centre. Above the box's top edge it's all the darkest colour.
+// The intro grows it by scaling all of it — radius, centre and stops — by --glow (0 → 1)
+// about the middle of the box's top edge: it emerges there and its centre rises as it grows,
+// so it's a part of the same circle all the way. The backdrop scrolls with the page; the
+// horizon (its bottom curve, drawn over the pinned content) shares its geometry.
 
-// From ~94% of the radius the rim runs pale cyan → white; outside the ellipse it's white.
+// The circle's radius, per px of the box's width (unless the box is taller than that).
+const RADIUS_PER_WIDTH = 1.25
+
+// From 94% of the way down the centre line the rim runs pale cyan → white; outside the
+// circle it's white.
 const LIGHT_FROM = 0.94
 
-// Furthest along a band bandThrough() goes, as a share of its horizontal radius: past it the
-// band turns vertical. (Only points off-screen get this far.)
+// The horizon's colour starts 86% of the way down (Hero.module.css): inside that it's fully
+// transparent, and so not hit (horizonHitPath).
+const HORIZON_FROM = 0.86
+
+// Furthest along a band bandThrough() goes, as a share of its radius: past it the band turns
+// vertical. (Only points off-screen get this far.)
 const BAND_EDGE = 0.98
 
+/** The settled circle for a `width` × `height` box: radius `r`, and its centre `cy` px below
+ *  the box's top (zero or less: on or above it), on its centre line. */
+export function glowCircle(width, height) {
+  const r = Math.max(height, RADIUS_PER_WIDTH * width)
+  return { r, cy: height - r }
+}
+
+// How far from the centre the colour stop at `p` is (see above).
+const stopRadius = (r, height, p) => r - (1 - p) * height
+
 /**
- * The gradient's colour band through a point on its centre line. Every band of colour is a
- * scaled copy of the gradient's ellipse — same centre, same proportions as the box — so
- * this is the curve that runs parallel to the gradient's bottom curve at that depth.
+ * The gradient's colour band through a point on its centre line: a circle about the same
+ * centre, so it runs parallel to the gradient's bottom curve at that depth.
  *
  * For a `width` × `height` box (the settled gradient) and the point `y` px below its top,
  * returns a function of `x` (px from the box's centre line, negative = left) giving the
@@ -24,23 +45,34 @@ const BAND_EDGE = 0.98
  * slope (degrees, clockwise — a CSS rotate).
  */
 export function bandThrough(width, height, y) {
-  const ry = y - CENTRE_Y * height // vertical radius: centre → the point
-  const rx = (ry * width) / height // horizontal radius, in the box's proportions
+  const r = y - glowCircle(width, height).cy // the band's radius: centre → the point
   return (x) => {
-    const u = Math.min(Math.max(x / rx, -BAND_EDGE), BAND_EDGE)
+    const u = Math.min(Math.max(x / r, -BAND_EDGE), BAND_EDGE)
     const s = Math.sqrt(1 - u * u)
-    return {
-      y: ry * (s - 1),
-      angle: (Math.atan((-ry / rx) * (u / s)) * 180) / Math.PI,
-    }
+    return { y: r * (s - 1), angle: (Math.atan(-u / s) * 180) / Math.PI }
   }
 }
 
-// Is (x, y) beyond the dark part of the gradient ellipse laid over `box`?
-function isLightIn(box, size, x, y) {
-  const dx = (x - (box.left + box.width / 2)) / (box.width * size)
-  const dy = (y - (box.top + CENTRE_Y * box.height)) / (box.height * size)
-  return dx * dx + dy * dy > LIGHT_FROM * LIGHT_FROM
+/**
+ * The horizon's hit area, as an SVG path in its box's own 0–1 units (an objectBoundingBox
+ * clip path): all of the box except the circle where its colour starts.
+ */
+export function horizonHitPath(width, height) {
+  const { r, cy } = glowCircle(width, height)
+  const hole = stopRadius(r, height, HORIZON_FROM)
+  const rx = hole / width
+  const ry = hole / height
+  const y = cy / height
+  return `M0 0H1V1H0Z M${0.5 - rx} ${y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`
+}
+
+// Is (x, y) beyond the dark part of the gradient laid over `box`, grown to `glow`?
+function isLightIn(box, glow, x, y) {
+  const { r, cy } = glowCircle(box.width, box.height)
+  const light = glow * stopRadius(r, box.height, LIGHT_FROM)
+  const dx = x - (box.left + box.width / 2)
+  const dy = y - (box.top + glow * cy)
+  return dx * dx + dy * dy > light * light
 }
 
 /**
@@ -55,14 +87,14 @@ export function isHeroLightAt(x, y) {
   const box = backdrop.getBoundingClientRect()
   if (x < box.left || x > box.right || y < box.top || y > box.bottom) return true // white page
 
-  const animated = backdrop.style.getPropertyValue('--glow-size')
-  const size = (animated ? parseFloat(animated) : SETTLED_SIZE) / 100
-  if (size <= 0) return true
-  if (isLightIn(box, size, x, y)) return true
+  const animated = backdrop.style.getPropertyValue('--glow')
+  const glow = animated ? parseFloat(animated) : 1
+  if (glow <= 0) return true
+  if (isLightIn(box, glow, x, y)) return true
 
   const horizon = document.querySelector('[data-anim="horizon"]')
   if (!horizon) return false
   const h = horizon.getBoundingClientRect()
   if (y >= h.bottom) return true // the page below the horizon
-  return y >= h.top && isLightIn(h, size, x, y)
+  return y >= h.top && isLightIn(h, glow, x, y)
 }

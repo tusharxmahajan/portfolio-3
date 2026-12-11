@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import iDot from '../../assets/i-dot.svg'
+import GlassTag from '../GlassTag/GlassTag.jsx'
 import Ticker from '../Ticker/Ticker.jsx'
 import ConnectorLine from './ConnectorLine.jsx'
-import { bandThrough } from './gradient.js'
+import { bandThrough, glowCircle, horizonHitPath } from './gradient.js'
 import styles from './Hero.module.css'
 import { LOGOS } from './logos.js'
 import { useHeroIntro } from './useHeroIntro.js'
@@ -16,18 +17,13 @@ const LINKS = [
 const FOCUS_AREAS = ['B2B SaaS', 'heavy data', 'complex workflows']
 
 // When each connector pulse first sets off (s), per branch, top first: left line, then right.
-// Uneven, so no two fire together.
-const PULSE_DELAYS = { left: [0, 2.5], right: [1.5, 4] }
+// Each fires every 8s (ConnectorLine.module.css), so these space them 2s apart, alternating
+// sides: left top, right top, left bottom, right bottom.
+const PULSE_DELAYS = { left: [0, 4], right: [2, 6] }
 
 function isExternal(href) {
   return href.startsWith('http')
 }
-
-// The horizon's hit area: everything outside the ellipse where its colour starts (86% of
-// the gradient's radius), in the element's own 0–1 units. Inside it the horizon is fully
-// transparent, so pointer events pass through to the hero.
-const R = 0.86 * 1.0378
-const HORIZON_HIT = `M0 0H1V1H0Z M${0.5 - R} -0.0378a${R} ${R} 0 1 0 ${2 * R} 0a${R} ${R} 0 1 0 ${-2 * R} 0Z`
 
 // Publishes the hero's height as --hero-h: the backdrop and horizon take the same size, and
 // a hero taller than the viewport scrolls until its bottom is in view before it holds still.
@@ -60,6 +56,29 @@ function useCoveredFlag(heroRef, backdropRef) {
       hero.removeAttribute('data-covered')
     }
   }, [heroRef, backdropRef])
+}
+
+// Sizes the gradient's circle to its box (gradient.js): publishes its radius as --glow-r, for
+// the CSS, and fits the horizon's hit area to it — everything outside the circle where the
+// horizon's colour starts; inside it the horizon is fully transparent, so pointer events
+// pass through to the hero. Again whenever the box resizes.
+function useGlowCircle(backdropRef, horizonHitRef) {
+  useLayoutEffect(() => {
+    const backdrop = backdropRef.current
+    const root = document.documentElement
+    const update = () => {
+      const { offsetWidth: width, offsetHeight: height } = backdrop
+      root.style.setProperty('--glow-r', `${glowCircle(width, height).r}px`)
+      horizonHitRef.current.setAttribute('d', horizonHitPath(width, height))
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(backdrop)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--glow-r')
+    }
+  }, [backdropRef, horizonHitRef])
 }
 
 const FLAT = { y: 0, angle: 0 }
@@ -105,7 +124,9 @@ export default function Hero() {
   const backdropRef = useRef(null)
   const horizonRef = useRef(null)
   const clientsRef = useRef(null)
+  const horizonHitRef = useRef(null)
   useHeroHeight(heroRef)
+  useGlowCircle(backdropRef, horizonHitRef)
   useCoveredFlag(heroRef, backdropRef)
   useHeroIntro(heroRef, { backdropRef, horizonRef, clientsRef })
   const logoPath = useLogoPath(backdropRef, clientsRef)
@@ -119,7 +140,8 @@ export default function Hero() {
               I des
               <span className={styles.dotted}>
                 i
-                <img className={styles.dot} src={iDot} width="8" height="8" alt="" aria-hidden="true" />
+                {/* The cyan dot on the "i" — off for now (the status line carries it).
+                <img className={styles.dot} src={iDot} width="8" height="8" alt="" aria-hidden="true" /> */}
               </span>
               gn for humans
             </span>
@@ -128,6 +150,13 @@ export default function Hero() {
             </span>
           </h1>
 
+          <GlassTag as="p" size="md" className={styles.status} data-meta="status">
+            <span className={styles.live} aria-hidden="true">
+              <img src={iDot} width="7" height="7" alt="" />
+            </span>
+            open to new opportunities
+          </GlassTag>
+
           <div className={`${styles.meta} ${styles.hi}`} data-meta="hi">
             <p className={styles.label}>hi</p>
             <p className={styles.body}>I’m Tushar Mahajan</p>
@@ -135,7 +164,7 @@ export default function Hero() {
 
           <div className={`${styles.meta} ${styles.work}`} data-meta="work">
             <p className={styles.label}>worked across</p>
-            <p className={styles.body}>enterprise spends, finances, and operations space</p>
+            <p className={styles.body}>enterprise spends, finances, & operations space</p>
             <p className={`${styles.body} ${styles.row} ${styles.tags}`}>
               {FOCUS_AREAS.map((area, i) => (
                 // Separator travels with the tag after it, so a line never ends on "·".
@@ -193,7 +222,7 @@ export default function Hero() {
       <div ref={horizonRef} className={styles.horizon} data-anim="horizon" aria-hidden="true">
         <svg width="0" height="0" focusable="false">
           <clipPath id="horizon-hit" clipPathUnits="objectBoundingBox">
-            <path clipRule="evenodd" d={HORIZON_HIT} />
+            <path ref={horizonHitRef} clipRule="evenodd" />
           </clipPath>
         </svg>
       </div>
@@ -205,6 +234,7 @@ export default function Hero() {
           className={styles.logos}
           groupClassName={styles.logoGroup}
           speed={16}
+          scrollLinked
           path={logoPath}
           data-anim="logos"
         >

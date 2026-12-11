@@ -7,10 +7,23 @@ gsap.registerPlugin(useGSAP)
 
 const MOTION_OK = '(prefers-reduced-motion: no-preference)'
 
+// With `scrollLinked`: how the page's scroll speed (px/s) sets the row's pace.
+const SCROLL = {
+  boost: 0.012, // extra pace (× `speed`) per px/s of scroll — ~550px/s runs it 7.5× as fast
+  maxBoost: 17, // … up to 18× in all
+  still: 8, // below this scroll speed the page counts as resting
+  smoothing: 10, // how quickly the measured scroll speed follows the page (per second)
+  ease: 6, // how quickly the pace follows (per second): it speeds up, turns and settles smoothly
+}
+
 /**
  * Endless horizontal ticker: the items scroll left at a constant `speed` (px/s) and loop
- * seamlessly — a hidden copy follows the first set, and each lap the track jumps back by
- * exactly one set's width.
+ * seamlessly — a hidden copy follows the first set, and the row wraps back by exactly one
+ * set's width each lap. Moved every frame from GSAP's ticker.
+ *
+ * `scrollLinked` ties it to the page's scroll: scrolling down, it runs faster the faster the
+ * page moves; scrolling up, it runs the other way, likewise; at rest, it eases back to its
+ * own `speed`, leftwards.
  *
  * Runs only while the `when` media query matches (by default: whenever motion is allowed)
  * and pauses while off-screen. When it isn't running, the copy is hidden and the items
@@ -27,6 +40,7 @@ const MOTION_OK = '(prefers-reduced-motion: no-preference)'
 export default function Ticker({
   children,
   speed = 32,
+  scrollLinked = false,
   when = MOTION_OK,
   path,
   className = '',
@@ -43,52 +57,81 @@ export default function Ticker({
       mm.add(when, () => {
         const el = root.current
         const group = track.current.firstElementChild
+        const setX = gsap.quickSetter(track.current, 'x', 'px')
         // Both sets' items, for `path`.
         const items = path ? [...track.current.children].flatMap((set) => [...set.children]) : []
         let centres = [] // each item's centre, px from the track's left edge
         let middle = 0 // the ticker's centre line, px from its left edge
-        let tween = null
-        let visible = true
+        let lap = 0 // one set's width (with its trailing gap)
+        let travelled = 0 // how far the row has moved left, px (wrapped into a lap when drawn)
+        let pace = 1 // its current speed, as a multiple of `speed` (negative: rightwards)
+        let scrollSpeed = 0 // the page's, px/s (positive: down), smoothed
+        let lastY = window.scrollY
+        let running = false
 
-        // Put every item on the path at its current position.
-        const bend = () => {
-          const shift = gsap.getProperty(track.current, 'x') - middle
+        // Place the row, and put every item on the path at its current position.
+        const draw = () => {
+          const x = -gsap.utils.wrap(0, lap, travelled)
+          setX(x)
+          if (!path) return
           items.forEach((item, i) => {
-            const { y, angle } = path(centres[i] + shift)
+            const { y, angle } = path(centres[i] + x - middle)
             item.style.transform = `translateY(${y}px) rotate(${angle}deg)`
           })
         }
 
-        // (Re)build the loop for the current set width, keeping its place in the lap.
-        const build = () => {
-          const lap = group.getBoundingClientRect().width
-          if (!lap) return
-          const progress = tween ? tween.progress() : 0
-          tween?.kill()
-          tween = gsap.fromTo(
-            track.current,
-            { x: 0 },
-            {
-              x: -lap,
-              duration: lap / speed,
-              ease: 'none',
-              repeat: -1,
-              paused: !visible,
-              onUpdate: path && bend,
-            },
-          )
-          tween.progress(progress)
-
-          if (path) {
-            // Layout positions: unaffected by the track's motion or the items' own bend.
-            centres = items.map((item) => item.offsetLeft + item.offsetWidth / 2)
-            middle = el.clientWidth / 2
-            bend()
+        const tick = (time, deltaMs) => {
+          const dt = deltaMs / 1000
+          if (!lap || !dt) return
+          if (scrollLinked) {
+            const y = window.scrollY
+            scrollSpeed += ((y - lastY) / dt - scrollSpeed) * (1 - Math.exp(-dt * SCROLL.smoothing))
+            lastY = y
+            const moving = Math.abs(scrollSpeed) > SCROLL.still
+            const boost = Math.min(Math.abs(scrollSpeed) * SCROLL.boost, SCROLL.maxBoost)
+            const target = moving ? Math.sign(scrollSpeed) * (1 + boost) : 1
+            pace += (target - pace) * (1 - Math.exp(-dt * SCROLL.ease))
           }
+          travelled += speed * pace * dt
+          draw()
+        }
+
+        const play = () => {
+          if (running) return
+          running = true
+          lastY = window.scrollY // (no catching up on scroll made while it was paused)
+          scrollSpeed = 0
+          gsap.ticker.add(tick)
+        }
+        const pause = () => {
+          running = false
+          gsap.ticker.remove(tick)
+        }
+
+        // (Re)measure for the current set width, keeping the row's place in the lap.
+        const build = () => {
+          const width = group.getBoundingClientRect().width
+          if (!width) return
+          if (lap) travelled = (gsap.utils.wrap(0, lap, travelled) / lap) * width
+          lap = width
+          if (path) {
+            // Measured against the track, so its motion cancels out; an item's bend (moved
+            // down, turned about its centre) leaves its centre's x as it was. (Not offsetLeft:
+            // a set with a filter on it — as while the hero intro blurs the sets in — becomes
+            // its items' offsetParent, and the copy's items would measure as the first set's.)
+            const origin = track.current.getBoundingClientRect().left
+            centres = items.map((item) => {
+              const box = item.getBoundingClientRect()
+              return (box.left + box.right) / 2 - origin
+            })
+            middle = el.clientWidth / 2
+          }
+          draw()
         }
 
         el.dataset.running = ''
         build()
+        play()
 
         // Images loading in, or a breakpoint changing their size, changes the lap; the
         // ticker's own width moves the path's centre line.
@@ -97,16 +140,15 @@ export default function Ticker({
         if (path) resize.observe(el)
 
         const onScreen = new IntersectionObserver(([entry]) => {
-          visible = entry.isIntersecting
-          if (visible) tween?.play()
-          else tween?.pause()
+          if (entry.isIntersecting) play()
+          else pause()
         })
         onScreen.observe(el)
 
         return () => {
+          pause()
           resize.disconnect()
           onScreen.disconnect()
-          tween?.kill()
           gsap.set(track.current, { clearProps: 'transform' })
           items.forEach((item) => item.style.removeProperty('transform'))
           delete el.dataset.running
@@ -115,7 +157,7 @@ export default function Ticker({
 
       return () => mm.revert()
     },
-    { scope: root, dependencies: [speed, when, path] },
+    { scope: root, dependencies: [speed, scrollLinked, when, path] },
   )
 
   return (

@@ -1,0 +1,240 @@
+/*
+ * Projects (Projects.jsx) — right under the hero's logos, one after another.
+ *   base      < 900px    stacked: title, screen, details; 72px between projects
+ *   ≥ 900px              rows, alternating: the screen on one side, title and details on
+ *                        the other, 48px apart; 96px between projects
+ *   ≥ 1200px             the full design: 64px apart, 112px between projects, larger type
+ *
+ * Its content lines up with the hero's corner text ("hi", "links", "worked across",
+ * "previously") up to 1200px wide: 24px in on phones; on tablets, 40px in and 880px at most
+ * (as the hero's band, .band in Hero.module.css); from 1120px, 72px in (the band's 40px
+ * padding plus the meta's 32px). Wider than that, it stops at 1200px, centred — narrower
+ * than the hero's.
+ */
+
+/* ---------- Tokens ---------- */
+
+/* Every design value, for the whole section (the parts' modules read them from here). */
+.section {
+  /* Colour */
+  --navy: var(--color-navy); /* #03045e */
+  --blue-700: var(--ink-hover); /* #023e8a */
+  --blue-600: #0353a4; /* the button's gradient top on hover */
+  --cyan: var(--color-cyan); /* #00b4d8 */
+  --text-body: rgb(3 4 94 / 0.68);
+  /* (The section's own: the global --text-label is the hero's white.) */
+  --text-label: rgb(3 4 94 / 0.58);
+  --divider: rgb(3 4 94 / 0.08);
+  --shot-bg: #e6f4fa;
+  /* The titles' gradient starts at the cyan: about 2.5:1 on white, under the 3:1 that 24px
+     text needs. #0096c7 (var(--color-cyan-dark)) gives about 3.4:1. */
+  --title-gradient-start: var(--cyan);
+  --title-gradient: linear-gradient(119deg, var(--title-gradient-start) 0%, var(--navy) 100%);
+
+  /* Motion: hovering a screen zooms its image in slightly; hovering the button lifts it. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --zoom-duration: 600ms;
+  --button-duration: 300ms;
+  --button-lift: -1px;
+  --zoom: 1.02;
+
+  /* Type — sans for what's read, mono for metadata (as in the hero) */
+  --mono-tracking: var(--type-label-tracking); /* 0.6px */
+  --title-size: 24px;
+  --title-lh: 30px;
+  --title-tracking: -0.3px;
+  --description-size: 17px;
+  --description-lh: 28px;
+  --meta-label-size: 11px;
+  --meta-label-lh: 20px;
+  --meta-value-size: 15px;
+  --meta-value-lh: 24px;
+  --button-size: var(--type-label-size); /* 12 / 24 */
+  --button-lh: var(--type-label-lh);
+  --placeholder-size: var(--type-label-size); /* 12 / 24, a screen's name until its image */
+  --placeholder-lh: var(--type-label-lh);
+
+  /* Section */
+  --inset: var(--space-24);
+  --content-max: 1512px;
+  /* The logos' band ends 112px above the fold (Hero.module.css), so the first project peeks
+     out 32px above the bottom of the first screen. */
+  --section-top: calc(var(--space-112) - var(--space-32)); /* 80px */
+  --section-bottom: 120px;
+
+  /* Projects */
+  --project-gap: var(--space-72); /* between one project's last line and the next's first */
+  --title-gap: var(--space-16); /* under the title: the screen (stacked), the description (rows) */
+  --details-top: var(--space-24); /* screen → details (stacked) */
+  --column-gap: var(--space-48); /* screen ↔ details (rows) */
+
+  /* Details */
+  --meta-top: var(--space-24);
+  --meta-gap: var(--space-12) var(--space-24);
+  --button-top: 28px;
+
+  /* Case study button */
+  --button-ring-pad: 3px;
+  --button-radius: 15px;
+  --button-pad: 10px 18px;
+  --button-inner-radius: var(--space-12);
+  --button-highlight: inset 0 2px 1px rgb(255 255 255 / 0.16);
+
+  /* Screen cards */
+  --frame-radius: var(--space-12);
+  /* A hairline: one device pixel on a retina screen (1px on a standard one). */
+  --frame-stroke: 0.5px;
+  /* A tile standing off the page, lit from above: its shadow falls below it only. Darkest
+     right under the bottom edge, then softer and narrower the further it falls (each layer
+     twice as far and as soft as the last, pulled in at the sides by half its blur), so none
+     of it spills out at the sides or the top. */
+  --frame-shadow:
+    0 1px 1px rgb(3 4 94 / 0.08),
+    0 2px 2px -1px rgb(3 4 94 / 0.06),
+    0 4px 4px -2px rgb(3 4 94 / 0.06),
+    0 8px 8px -4px rgb(3 4 94 / 0.06),
+    0 16px 16px -8px rgb(3 4 94 / 0.06),
+    0 32px 32px -16px rgb(3 4 94 / 0.06);
+  --bar-height: 28px;
+  --bar-pad: var(--space-12);
+  --bar-border: rgb(3 4 94 / 0.06);
+  --bar-dot: var(--space-8);
+  --bar-dot-gap: 6px;
+  --bar-dot-color: rgb(3 4 94 / 0.14);
+
+  /* Focus */
+  --focus-ring: 2px solid var(--cyan);
+  --focus-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .section {
+    --inset: var(--space-40);
+    --content-max: 880px;
+  }
+}
+
+@media (min-width: 900px) {
+  .section {
+    --title-size: 22px;
+    --description-size: 16px;
+    --project-gap: var(--space-96);
+  }
+}
+
+@media (min-width: 1120px) {
+  .section {
+    --inset: var(--space-72);
+    --content-max: calc(1200px + 2 * var(--inset)); /* 1200px of content */
+  }
+}
+
+@media (min-width: 1200px) {
+  .section {
+    --title-size: 24px;
+    --description-size: 17px;
+    --project-gap: var(--space-112);
+    --column-gap: var(--space-64);
+  }
+}
+
+/* ---------- Section ---------- */
+
+/* White, above the hero's content (pinned underneath for the rest of the page), so that
+   stays covered. */
+.section {
+  position: relative;
+  z-index: 2;
+  padding: var(--section-top) 0 var(--section-bottom);
+  background: var(--color-white);
+  color: var(--navy);
+}
+
+/* White behind the logos' band's fade too, so the hero's content doesn't show through it. */
+.section::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: var(--clients-fade-inside);
+  background: var(--color-white);
+}
+
+.inner {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--inset);
+}
+
+/* The section's heading, for screen readers only. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Projects ---------- */
+
+/* One after another, no dividers: the space between them is the break. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--project-gap);
+}
+
+/* Stacked (< 900px): title, screen, then its details. */
+.title {
+  margin-bottom: var(--title-gap);
+}
+
+.details {
+  margin-top: var(--details-top);
+}
+
+/* Rows (≥ 900px): about 60 / 40, the screen on one side and the title and details on the
+   other, centred as a group on the screen (the empty rows above and below share what's
+   left). If the details are the taller, the screen centres on them instead. The first project has its screen on the left,
+   the next on the right, and so on. */
+@media (min-width: 900px) {
+  .project {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas:
+      'screen .'
+      'screen title'
+      'screen details'
+      'screen .';
+    column-gap: var(--column-gap);
+  }
+
+  .list > :nth-child(even) > .project {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas:
+      '. screen'
+      'title screen'
+      'details screen'
+      '. screen';
+  }
+
+  .screen {
+    grid-area: screen;
+    align-self: center;
+  }
+
+  .title {
+    grid-area: title;
+  }
+
+  .details {
+    grid-area: details;
+    margin-top: 0;
+  }
+}

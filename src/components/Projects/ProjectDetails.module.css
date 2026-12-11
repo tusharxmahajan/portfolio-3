@@ -1,0 +1,23 @@
+/* A column, so the button keeps its own width and sits clear of any line box. */
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.description {
+  align-self: stretch;
+  font-family: var(--font-sans);
+  font-size: var(--description-size);
+  line-height: var(--description-lh);
+  color: var(--text-body);
+}
+
+.meta {
+  align-self: stretch;
+  margin-top: var(--meta-top);
+}
+
+.button {
+  margin-top: var(--button-top);
+}

@@ -1,0 +1,48 @@
+/* The gradient's top colour, animatable (where @property is supported; elsewhere it just
+   switches). */
+@property --case-study-top {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #023e8a;
+}
+
+.button {
+  display: inline-flex;
+  padding: var(--button-ring-pad);
+  border: 1px solid var(--cyan);
+  border-radius: var(--button-radius);
+}
+
+.pill {
+  --case-study-top: var(--blue-700);
+  padding: var(--button-pad);
+  border-radius: var(--button-inner-radius);
+  background: linear-gradient(180deg, var(--case-study-top), var(--navy));
+  box-shadow: var(--button-highlight);
+  font-family: var(--font-mono);
+  font-size: var(--button-size);
+  line-height: var(--button-lh);
+  letter-spacing: var(--mono-tracking);
+  font-weight: 600;
+  color: var(--color-white);
+  white-space: nowrap;
+  transition:
+    --case-study-top var(--button-duration) var(--ease),
+    translate var(--button-duration) var(--ease);
+}
+
+.button:hover .pill {
+  --case-study-top: var(--blue-600);
+  translate: 0 var(--button-lift);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:hover .pill {
+    translate: none;
+  }
+}

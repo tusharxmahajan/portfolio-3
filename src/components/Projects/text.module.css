@@ -1,0 +1,17 @@
+/* A project title in the cyan → navy gradient, across the title's own width (fit-content),
+   so a short title still runs the whole range. */
+.gradientTitle {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--title-size);
+  line-height: var(--title-lh);
+  letter-spacing: var(--title-tracking);
+  font-weight: 400;
+  background: var(--title-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+

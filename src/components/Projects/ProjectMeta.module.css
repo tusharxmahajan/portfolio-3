@@ -1,0 +1,22 @@
+.meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--meta-gap);
+  margin: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--meta-label-size);
+  line-height: var(--meta-label-lh);
+  letter-spacing: var(--mono-tracking);
+  color: var(--text-label);
+}
+
+.value {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--meta-value-size);
+  line-height: var(--meta-value-lh);
+  color: var(--navy);
+}
