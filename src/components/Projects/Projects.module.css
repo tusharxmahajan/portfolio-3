@@ -49,8 +49,6 @@
   --meta-label-lh: 20px;
   --meta-value-size: 15px;
   --meta-value-lh: 24px;
-  --button-size: var(--type-label-size); /* 12 / 24 */
-  --button-lh: var(--type-label-lh);
   --placeholder-size: var(--type-label-size); /* 12 / 24, a screen's name until its image */
   --placeholder-lh: var(--type-label-lh);
 
@@ -74,10 +72,10 @@
   --button-top: 28px;
 
   /* Case study button */
-  --button-ring-pad: 3px;
-  --button-radius: 15px;
-  --button-pad: 10px 18px;
-  --button-inner-radius: var(--space-12);
+  --button-height: 44px;
+  --button-pad-x: var(--space-24); /* either side of the arrow */
+  --button-icon: 20px;
+  --button-radius: var(--space-12);
   --button-highlight: inset 0 2px 1px rgb(255 255 255 / 0.16);
 
   /* Screen cards */

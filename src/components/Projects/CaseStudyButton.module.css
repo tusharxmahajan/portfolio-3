@@ -8,27 +8,28 @@
 
 .button {
   display: inline-flex;
-  padding: var(--button-ring-pad);
-  border: 1px solid var(--cyan);
   border-radius: var(--button-radius);
 }
 
+/* The arrow, centred, with room either side. */
 .pill {
   --case-study-top: var(--blue-700);
-  padding: var(--button-pad);
-  border-radius: var(--button-inner-radius);
+  display: grid;
+  place-items: center;
+  height: var(--button-height);
+  padding-inline: var(--button-pad-x);
+  border-radius: var(--button-radius);
   background: linear-gradient(180deg, var(--case-study-top), var(--navy));
   box-shadow: var(--button-highlight);
-  font-family: var(--font-mono);
-  font-size: var(--button-size);
-  line-height: var(--button-lh);
-  letter-spacing: var(--mono-tracking);
-  font-weight: 600;
   color: var(--color-white);
-  white-space: nowrap;
   transition:
     --case-study-top var(--button-duration) var(--ease),
     translate var(--button-duration) var(--ease);
+}
+
+.arrow {
+  width: var(--button-icon);
+  height: var(--button-icon);
 }
 
 .button:hover .pill {

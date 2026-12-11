@@ -64,6 +64,13 @@
   cursor: revert !important;
 }
 
+/* data-cursor="pointer": the system's hand pointer stands in for the dot (Cursor.jsx fades
+   the dot out; the ring stays). */
+:global(html).active [data-cursor='pointer'],
+:global(html).active [data-cursor='pointer'] * {
+  cursor: pointer !important;
+}
+
 /* Touch / coarse pointers: no custom cursor. */
 @media (hover: none), (pointer: coarse) {
   .cursor {

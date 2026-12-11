@@ -16,6 +16,8 @@ const DOT_SIZE = 4
 const RING_R_IDLE = 21.75
 const RING_R_HOVER = 39.75
 const STATE_TWEEN = { duration: 0.5, ease: 'power1.out', overwrite: 'auto' }
+// Quick, so the dot and the system pointer that takes its place barely overlap.
+const DOT_SWAP = { duration: 0.15, ease: 'power1.out', overwrite: 'auto' }
 
 // Over text links the dot morphs into an underline: 1px thick, 2px below the baseline.
 // The baseline sits DESCENT_EM above the bottom of the link's box (Google Sans Flex).
@@ -33,7 +35,8 @@ const HIDE_SYSTEM_POINTER = styles.active
 const ENABLED = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)'
 
 // Elements that grow the ring by default. Override per element with data-cursor:
-//   "scale" (grow ring) · "hide" (fade cursor out) · "default" (no change)
+//   "scale" (grow ring) · "pointer" (grow ring; the system's hand pointer in place of the dot)
+//   · "hide" (fade cursor out) · "default" (no change)
 const INTERACTIVE = 'a[href], button, [role="button"], label, input, select, textarea, [data-cursor]'
 
 // "Close k of the gap per 60fps frame", independent of the actual frame rate.
@@ -139,8 +142,10 @@ export default function Cursor({ isLightAt }) {
       const setMode = (next) => {
         if (next === mode) return
         mode = next
-        gsap.to(circle.current, { attr: { r: next === 'scale' ? RING_R_HOVER : RING_R_IDLE }, ...STATE_TWEEN })
+        const grow = next === 'scale' || next === 'pointer'
+        gsap.to(circle.current, { attr: { r: grow ? RING_R_HOVER : RING_R_IDLE }, ...STATE_TWEEN })
         gsap.to(root.current, { autoAlpha: next === 'hide' ? 0 : 1, ...STATE_TWEEN })
+        gsap.to(dot.current, { autoAlpha: next === 'pointer' ? 0 : 1, ...DOT_SWAP })
       }
 
       const onMove = (e) => {
