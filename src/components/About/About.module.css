@@ -1,8 +1,9 @@
 /*
  * About (About.jsx) — after the gallery: the statement (StatementTitle, with its own styles:
- * the lead over the stepped connector line, the full width of the screen), then the story and
- * the personas — one under the other, centred, in a narrower column; side by side from 900px,
- * on the projects' column.
+ * the lead over the stepped connector line, the full width of the screen), then the story, and
+ * the side: the testimonials over its last line, "Apart from designing…" — one under the
+ * other, centred, in a narrower column; side by side from 900px, on the projects' column.
+ * (The personas are switched off, in About.jsx; their styles are kept, at the end.)
  */
 
 /* ---------- Tokens ---------- */
@@ -17,8 +18,8 @@
   --divider-stroke: 0.5px;
 
   /* Type */
-  --label-lh: 20px; /* the personas' heading: 12px type (index.css), tighter than its 24px */
-  --story-size: 16px;
+  --label-lh: 20px; /* the headings over lists: 12px type (index.css), tighter than its 24px */
+  --story-size: 16px; /* the story, and the testimonials' quote (Testimonials.module.css) */
   --story-lh: 24px;
   --persona-size: 15px;
   --persona-lh: 24px;
@@ -27,13 +28,14 @@
   /* Layout */
   --inset: var(--space-24);
   --content-max: 1512px;
-  --body-max: 640px; /* the story and the personas: about 70 characters a line */
+  --body-max: 640px; /* the story and the side: about 70 characters a line */
   --section-top: 0; /* straight on from the gallery (its faded last row of empty squares) */
   --section-bottom: 0; /* straight into the footer (its portrait) */
   --body-top: var(--space-48);
-  --row-gap: var(--space-40);
-  --story-gap: var(--space-16);
-  --personas-top: var(--space-8);
+  --row-gap: var(--space-40); /* in one column: the story → the side */
+  --side-gap: var(--space-32); /* the side: the testimonials → its line */
+  --story-gap: var(--space-16); /* between paragraphs */
+  --list-top: var(--space-8); /* the personas' heading → their first hairline */
   --persona-pad: var(--space-12);
   --persona-art: var(--space-64); /* the character before each persona */
   --persona-art-gap: var(--space-16);
@@ -50,7 +52,7 @@
   .section {
     --body-top: var(--space-64);
     --column-gap: var(--space-64);
-    --column-max: 520px; /* side by side: the story and the personas, each, at most */
+    --column-max: 520px; /* side by side: the story and the side, each, at most */
   }
 }
 
@@ -64,8 +66,9 @@
 /* ---------- Section ---------- */
 
 /* White, above the hero's content (pinned underneath for the rest of the page), so that
-   stays covered. */
+   stays covered. A container, so the testimonials' row knows how far it may run (100cqw). */
 .section {
+  container-type: inline-size;
   position: relative;
   z-index: 2;
   padding: var(--section-top) 0 var(--section-bottom);
@@ -102,7 +105,7 @@
 }
 
 
-/* The story, then the personas: one column, centred. */
+/* The story, then the side: one column, centred. */
 .body {
   display: grid;
   gap: var(--row-gap);
@@ -111,7 +114,7 @@
 }
 
 /* From 900px, side by side across the column, equally wide (520px at most, any room left over
-   going between them: the story on the column's left edge, the personas on its right), their
+   going between them: the story on the column's left edge, the side on its right), their
    tops level, each from its left edge. */
 @media (min-width: 900px) {
   .body {
@@ -136,12 +139,23 @@
   text-wrap: pretty;
 }
 
+/* ---------- Side ---------- */
+
+/* The testimonials (their heading, for screen readers only, here; the rest in
+   Testimonials.module.css), then "Apart from designing…" (in the story's type). */
+.side {
+  display: grid;
+  gap: var(--side-gap);
+}
+
+/* ---------- Personas (switched off, in About.jsx) ---------- */
+
 /* A hairline between each persona, and under the last. While the section is centred (under
    900px), centred as a block, as wide as its widest row, so the characters line up. */
 .personas {
   width: fit-content;
   max-width: 100%;
-  margin: var(--personas-top) auto 0;
+  margin: var(--list-top) auto 0;
   padding: 0;
   list-style: none;
   box-shadow: inset 0 calc(-1 * var(--divider-stroke)) 0 var(--divider);

@@ -31,10 +31,9 @@
   --title-gradient-start: var(--cyan);
   --title-gradient: linear-gradient(119deg, var(--title-gradient-start) 0%, var(--navy) 100%);
 
-  /* Motion: hovering the button lifts it. */
+  /* Motion: hovering the button brings in "open" and brightens it. */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --button-duration: 300ms;
-  --button-lift: -1px;
 
   /* Type */
   --label-tracking: var(--type-label-tracking); /* 0.6px */
@@ -71,8 +70,14 @@
 
   /* Case study button */
   --button-height: 44px;
-  --button-pad-x: var(--space-24); /* either side of the arrow */
+  --button-pad-x: var(--space-24); /* either side of the arrow; before "open" on hover */
+  /* On hover, with "open": the arrow has 4px of room either side in its 20px box, so 20px
+     after it and 4px between it and "open" look like 24px and 8px. */
+  --button-pad-end: 20px;
+  --button-gap: var(--space-4);
   --button-icon: 20px;
+  --button-label-size: 16px;
+  --button-label-lh: 24px;
   --button-radius: var(--space-12);
   --button-highlight: inset 0 2px 1px rgb(255 255 255 / 0.16);
 

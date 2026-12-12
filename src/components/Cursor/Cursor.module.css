@@ -64,10 +64,12 @@
   cursor: revert !important;
 }
 
-/* data-cursor="pointer": the system's hand pointer stands in for the dot (Cursor.jsx fades
-   the dot out; the ring stays). */
+/* data-cursor="pointer" and "hand": the system's hand pointer stands in for the dot
+   (Cursor.jsx fades the dot out; the ring stays, grown for "pointer", as it is for "hand"). */
 :global(html).active [data-cursor='pointer'],
-:global(html).active [data-cursor='pointer'] * {
+:global(html).active [data-cursor='pointer'] *,
+:global(html).active [data-cursor='hand'],
+:global(html).active [data-cursor='hand'] * {
   cursor: pointer !important;
 }
 

@@ -260,7 +260,7 @@
 }
 
 /* The photo, a 34px circle, 3px in from the tag's edge all round (off the 4/8 grid, as
-   asked). */
+   asked): the footer's cutout portrait, cropped to his head, on white. */
 .avatar {
   padding: 3px;
 }
@@ -270,6 +270,7 @@
   height: calc(var(--space-40) - 6px);
   border-radius: 50%;
   object-fit: cover;
+  background: var(--color-white);
 }
 
 /* The status: label type, after a live light — the "i"'s cyan dot, with a ring pulsing out

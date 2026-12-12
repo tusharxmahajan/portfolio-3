@@ -9,8 +9,10 @@
  *   ≥ 900px              800px, 24px gaps                             (182px)
  *   ≥ 1120px             up to 1200px, 32px gaps                      (1120px: 220px)
  *   ≥ 1344px             1200px, 32px gaps                            (276px)
- * Corners step up with them. A row of empty squares above the work and one below; the field
- * runs off the sides.
+ * Corners step up with them. A tile's place can instead hold four small cards, two by two,
+ * the same gap apart (at 1344px and up: 122px), their corners half as round; every empty
+ * place in the field is four small squares like that. A row of empty places above the work
+ * and one below; the field runs off the sides.
  */
 
 /* ---------- Tokens ---------- */
@@ -23,6 +25,7 @@
   --blank: #f2f9fc;
   --gap: var(--space-8);
   --radius: var(--space-12);
+  --radius-small: var(--space-4); /* the four small cards in one tile's place */
   /* The projects' content box (Projects.module.css), which the work lines up with. */
   --inset: var(--space-24);
   --content-max: 1512px;
@@ -45,6 +48,7 @@
   .section {
     --gap: var(--space-12);
     --radius: var(--space-16);
+    --radius-small: var(--space-8);
     --inset: var(--space-40);
     --content-max: 880px;
   }
@@ -54,6 +58,7 @@
   .section {
     --gap: var(--space-24);
     --radius: var(--space-24);
+    --radius-small: var(--space-12);
   }
 }
 
@@ -68,6 +73,7 @@
 @media (min-width: 1200px) {
   .section {
     --radius: var(--space-32);
+    --radius-small: var(--space-16);
   }
 }
 
@@ -149,51 +155,28 @@
   list-style: none;
 }
 
+/* An empty square: a quarter of a tile's place (Gallery.jsx: Blanks, in a .group). */
 .blank {
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--blank);
 }
 
-/* ---------- Folder ---------- */
+/* ---------- Four in one ---------- */
 
-/* A folder (Gallery.jsx: FolderTile), on its own, as wide as the square and centred in it.
-   Its pages, spread out when it opens, run past the square: raised over the tiles beside it
-   while it's open, or under the pointer or focus (as it closes). */
-.folderCell {
-  position: relative;
-}
-
-.folderCell:has([data-open]),
-.folderCell:hover,
-.folderCell:focus-within {
-  z-index: 1;
-}
-
-.folder {
+/* Four small cards (or empty squares) filling one tile's place, two by two, the field's gap
+   apart. */
+.group {
   display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
   height: 100%;
-  place-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Only marks the folder for the cursor (Gallery.jsx): no box of its own, so the pointer
-   shows over the folder alone, not the square around it. */
-.folderPointer {
-  display: contents;
-}
-
-/* The folder's shadow, the raised tiles' (--tile-shadow, index.css) in place of its own soft
-   pool under the front: its ground (Folder.css: .folder-ground), placed at the foot of the
-   folder and moving with it, made a box the size of the folder's body. (Full strength: the
-   folder only deepens it a little on hover, but it should match the tiles.) Specific enough
-   to beat Folder.css's own (.folder-root[data-mode='flap'] .folder-ground), loaded later. */
-.folder :global(.folder-root[data-mode] .folder-ground) {
-  height: var(--folder-h);
-  margin-top: calc(-1 * var(--folder-h));
-  border-radius: var(--folder-r);
-  background: none;
-  box-shadow: var(--tile-shadow);
-  filter: none;
-  opacity: 1 !important;
+.group .tile {
+  border-radius: var(--radius-small);
 }
 
 /* ---------- Work tile ---------- */

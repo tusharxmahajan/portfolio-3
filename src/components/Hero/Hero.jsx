@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import iDot from '../../assets/i-dot.svg'
-import avatar from '../../assets/tushar-mahajan.webp'
+import avatar from '../../assets/avatar.webp' // the footer's portrait, cropped to his head
 import GlassTag from '../GlassTag/GlassTag.jsx'
 import Ticker from '../Ticker/Ticker.jsx'
 import ConnectorLine from './ConnectorLine.jsx'

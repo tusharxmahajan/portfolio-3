@@ -11,30 +11,68 @@
   border-radius: var(--button-radius);
 }
 
-/* The arrow, centred, with room either side. */
+/* The arrow, centred, with room either side; on hover "open" comes in before it (and the
+   room after the arrow, which has room of its own, narrows to match). */
 .pill {
   --case-study-top: var(--blue-700);
-  display: grid;
-  place-items: center;
+  display: inline-flex;
+  align-items: center;
   height: var(--button-height);
   padding-inline: var(--button-pad-x);
   border-radius: var(--button-radius);
   background: linear-gradient(180deg, var(--case-study-top), var(--navy));
   box-shadow: var(--button-highlight);
   color: var(--color-white);
+  font-family: var(--font-sans);
+  font-size: var(--button-label-size);
+  font-weight: 500;
+  line-height: var(--button-label-lh);
+  white-space: nowrap;
   transition:
     --case-study-top var(--button-duration) var(--ease),
-    translate var(--button-duration) var(--ease);
+    padding var(--button-duration) var(--ease);
+}
+
+/* "open", folded away to nothing until hover or focus, when it opens out to its width (a
+   grid track going from 0fr to 1fr, which animates where auto widths don't) and fades in. The
+   gap before the arrow opens with it. */
+.label {
+  display: grid;
+  grid-template-columns: 0fr;
+  margin-inline-end: 0;
+  opacity: 0;
+  transition:
+    grid-template-columns var(--button-duration) var(--ease),
+    margin var(--button-duration) var(--ease),
+    opacity var(--button-duration) var(--ease);
+}
+
+.labelText {
+  min-width: 0;
+  overflow: hidden;
 }
 
 .arrow {
+  flex: none;
   width: var(--button-icon);
   height: var(--button-icon);
 }
 
+/* Hover: "open" comes in and the gradient brightens a little, and nothing else. */
 .button:hover .pill {
   --case-study-top: var(--blue-600);
-  translate: 0 var(--button-lift);
+}
+
+.button:hover .pill,
+.button:focus-visible .pill {
+  padding-inline-end: var(--button-pad-end);
+}
+
+.button:hover .label,
+.button:focus-visible .label {
+  grid-template-columns: 1fr;
+  margin-inline-end: var(--button-gap);
+  opacity: 1;
 }
 
 .button:focus-visible {
@@ -42,8 +80,13 @@
   outline-offset: var(--focus-offset);
 }
 
+/* No movement: "open" just appears. */
 @media (prefers-reduced-motion: reduce) {
-  .button:hover .pill {
-    translate: none;
+  .pill {
+    transition: --case-study-top var(--button-duration) var(--ease);
+  }
+
+  .label {
+    transition: none;
   }
 }

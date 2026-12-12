@@ -1,0 +1,340 @@
+/*
+ * Testimonials (Testimonials.jsx), in About, a timed carousel: the chosen quote, over the
+ * faces in a row of pills, the chosen one opened out to name, role and company, with the
+ * timer drawing round it, a ring in the theme's gradient. Centred while the
+ * section is (under 900px), from the left edge beside the story. Colours, the inset and the
+ * quote's type come from About's tokens (About.module.css), which these inherit; 100cqw is
+ * About's width (it's the container).
+ *
+ * The row stays on one line. Where it's wider than its column (phones, and 900–1119px with
+ * the column at 368px), it runs on into the page's margin up to the screen's edge, and past
+ * that scrolls sideways; a chosen pill is brought fully into view (Testimonials.jsx).
+ */
+
+/* ---------- Tokens ---------- */
+
+.testimonials {
+  /* Colour */
+  --pill-bg: rgb(3 4 94 / 0.04);
+  --pill-bg-hover: rgb(3 4 94 / 0.08);
+  --pill-edge: inset 0 0 0 0.5px rgb(3 4 94 / 0.08); /* a hairline, inside */
+  --ring-from: var(--color-cyan); /* the timer's ring: the theme's gradient (the statement's */
+  --ring-to: var(--color-navy); /*   lead's), left to right */
+  --ring-opacity: 0.6;
+
+  /* Size and space */
+  --face: var(--space-48);
+  --pill-pad: var(--space-4); /* round the face: a 56px pill */
+  --pill-gap: var(--space-8); /* between pills */
+  --details-start: var(--space-12); /* the face → the name */
+  --details-end: var(--space-16); /* the name → the pill's end (20px with its padding) */
+  --name-size: 14px; /* name, then role and company (12px): two 20px lines, centred on */
+  --name-lh: 20px; /*   the face */
+  --role-lh: 20px;
+  --ring-width: 1px; /* on the pill's edge, over its hairline */
+  --quote-gap: var(--space-16); /* the quote → the pills */
+  --ring: var(--space-4); /* room round the row for a focus ring (2px, 2px out) */
+
+  /* How far past its column the row may run: into the page's margin, to the screen's edge;
+     its pills keep --run-clear off that edge */
+  --run-start: 0px;
+  --run-end: 0px;
+  --run-clear: var(--space-24);
+
+  /* Motion */
+  --interval: 7s; /* each quote's time: its ring drawing round (then on to the next) */
+  /* A switch, all at once: the last quote fading out as it blurs while the next fades in as
+     it clears; the last pill shutting (its name blurring away) while the next opens (its
+     name clearing, its ring starting). */
+  --switch: 750ms;
+  --switch-ease: ease;
+  --text-blur: 8px; /* how blurred, gone */
+  --fade: 240ms ease; /* a pill's hover, the ring going */
+}
+
+/* Phones: the column is the screen less the inset either side. */
+@media (max-width: 639px) {
+  .testimonials {
+    --run-start: var(--inset);
+    --run-end: var(--inset);
+  }
+}
+
+/* Beside the story, at its narrowest: only rightwards (the story is to the left). */
+@media (min-width: 900px) and (max-width: 1119px) {
+  .testimonials {
+    --run-end: calc(var(--inset) + (100cqw - min(100cqw, var(--content-max))) / 2);
+  }
+}
+
+/* ---------- Pills ---------- */
+
+/* One line, scrolling sideways if it must (no scrollbar: swipe, or choose a face). Its
+   negative margin is the room it runs into (at least the focus ring's), its padding what its
+   pills keep clear inside that (the ring's, or --run-clear where it runs). Centred, under 900px, by its first and last pills' auto margins: unlike
+   centring the row, they let it scroll from its start when it's too wide. Positioned, so it
+   holds (and clips) its screen-reader text too, which would otherwise widen the page. */
+.people {
+  position: relative;
+  display: flex;
+  gap: var(--pill-gap);
+  --clear-start: max(var(--ring), min(var(--run-start), var(--run-clear)));
+  --clear-end: max(var(--ring), min(var(--run-end), var(--run-clear)));
+  margin: calc(-1 * var(--ring)) calc(-1 * max(var(--ring), var(--run-end)))
+    calc(-1 * var(--ring)) calc(-1 * max(var(--ring), var(--run-start)));
+  padding: var(--ring) var(--clear-end) var(--ring) var(--clear-start);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.people::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .pill:first-child {
+    margin-inline-start: auto;
+  }
+
+  .pill:last-child {
+    margin-inline-end: auto;
+  }
+}
+
+/* The face, then (if chosen) the name over the role and company; the ring over it all. */
+.pill {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: var(--pill-pad);
+  border-radius: 999px;
+  background: var(--pill-bg);
+  box-shadow: var(--pill-edge);
+  transition: background-color var(--fade);
+}
+
+.pill:not([data-active]):hover {
+  background: var(--pill-bg-hover);
+}
+
+.face {
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.face img {
+  display: block;
+  width: var(--face);
+  height: var(--face);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Chosen already: nothing more to do. */
+.pill[data-active] .face {
+  cursor: default;
+}
+
+.face:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+/* Shut: no width (a 0fr column), see-through and blurred. A switch shuts the last and opens
+   the next at the same time, as the last quote goes: widening to its text, fading in,
+   clearing (shutting, the other way). The space either side comes and goes with it. */
+.details {
+  display: grid;
+  grid-template-columns: 0fr;
+  margin-inline: 0;
+  opacity: 0;
+  filter: blur(var(--text-blur));
+  transition:
+    grid-template-columns var(--switch) var(--switch-ease),
+    margin var(--switch) var(--switch-ease),
+    opacity var(--switch) var(--switch-ease),
+    filter var(--switch) var(--switch-ease);
+}
+
+.pill[data-active] .details {
+  grid-template-columns: 1fr;
+  margin-inline: var(--details-start) var(--details-end);
+  opacity: 1;
+  filter: none;
+}
+
+/* Positioned, so its screen-reader text is clipped with it (not left trailing the row). */
+.detailsText {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+/* As wide as the name, so the cursor's underline is too. Its focus ring goes round the pill
+   (the text is clipped, while it opens). */
+.name {
+  width: fit-content;
+  font-size: var(--name-size);
+  line-height: var(--name-lh);
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.pill:has(.name:focus-visible) {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.role {
+  font-size: var(--type-label-size);
+  line-height: var(--role-lh);
+  letter-spacing: var(--type-label-tracking);
+  color: var(--text-label);
+}
+
+/* ---------- Timer ---------- */
+
+/* Its gradient's definition: in the page, out of sight (not display: none, which some
+   browsers won't paint a gradient from). */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.ringFrom {
+  stop-color: var(--ring-from);
+}
+
+.ringTo {
+  stop-color: var(--ring-to);
+}
+
+/* Over the pill, its size (the outline, set to it by the JS, runs just inside its edge). Only
+   the chosen pill's shows: in as it starts to open, out as it starts to shut. */
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+
+/* Drawn from the middle of the top, clockwise (a path 1 long, dashed 1 on 1: its offset,
+   1 → 0, is how much is drawn). */
+.ring path {
+  fill: none;
+  stroke-width: var(--ring-width);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.pill[data-active] .ring {
+  opacity: var(--ring-opacity);
+}
+
+/* Starting as the pill starts to open. When it ends, the next quote comes (Testimonials.jsx,
+   on animationend). */
+.pill[data-active] .ring path {
+  animation: ring var(--interval) linear forwards;
+}
+
+.testimonials[data-paused] .ring path {
+  animation-play-state: paused;
+}
+
+@keyframes ring {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Quote ---------- */
+
+/* Every quote in the one place, only the chosen one shown: the block as tall as the longest.
+   Each sits on its bottom, so the last line is always the same way above the pills (a shorter
+   quote leaves its room above it). */
+.quotes {
+  display: grid;
+  margin-bottom: var(--quote-gap);
+}
+
+.quote {
+  grid-area: 1 / 1;
+  align-self: end;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--story-size); /* as the story's paragraphs */
+  line-height: var(--story-lh);
+  letter-spacing: var(--text-tracking);
+  color: var(--text-body);
+  text-wrap: pretty;
+  opacity: 0;
+  filter: blur(var(--text-blur));
+  visibility: hidden;
+  transition:
+    opacity var(--switch) var(--switch-ease),
+    filter var(--switch) var(--switch-ease),
+    visibility 0s var(--switch);
+}
+
+/* Going, it fades out as it blurs, while the next, in the same place, fades in as it clears
+   (as the pills shut and open). */
+.quote[data-active] {
+  opacity: 1;
+  filter: none;
+  visibility: visible;
+  transition:
+    opacity var(--switch) var(--switch-ease),
+    filter var(--switch) var(--switch-ease);
+}
+
+/* For screen readers only. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* No timer: the chosen pill's ring drawn whole, and only choosing moves on. */
+@media (prefers-reduced-motion: reduce) {
+  .details,
+  .quote,
+  .quote[data-active],
+  .ring {
+    transition: none;
+  }
+
+  .pill[data-active] .ring path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
