@@ -16,6 +16,11 @@ const SCROLL = {
   ease: 6, // how quickly the pace follows (per second): it speeds up, turns and settles smoothly
 }
 
+// With `path`: how far outside the ticker (px, past an item's own half-width) items are still
+// bent — so one coming round is on the curve before it shows, even turned, and even at full
+// pace on a slow frame.
+const EDGE_ROOM = 48
+
 /**
  * Endless horizontal ticker: the items scroll left at a constant `speed` (px/s) and loop
  * seamlessly — a hidden copy follows the first set, and the row wraps back by exactly one
@@ -35,7 +40,8 @@ const SCROLL = {
  * `{ y, angle }`: how far to move the item down (px) and turn it (degrees, clockwise) so it
  * sits on the curve, along its slope. Items keep their horizontal motion, so they travel
  * along the curve. The ticker clips its items, so give it room for the curve (padding).
- * Pass a stable function — a new one restarts the ticker.
+ * Pass a stable function — a new one restarts the ticker. Each item in view is restyled
+ * every frame, so make the items bare boxes around anything costly to style (masks, images).
  */
 export default function Ticker({
   children,
@@ -61,6 +67,8 @@ export default function Ticker({
         // Both sets' items, for `path`.
         const items = path ? [...track.current.children].flatMap((set) => [...set.children]) : []
         let centres = [] // each item's centre, px from the track's left edge
+        let reach = [] // how far past the ticker's edges each item's centre still shows, px
+        let span = 0 // the ticker's width
         let middle = 0 // the ticker's centre line, px from its left edge
         let lap = 0 // one set's width (with its trailing gap)
         let travelled = 0 // how far the row has moved left, px (wrapped into a lap when drawn)
@@ -69,15 +77,20 @@ export default function Ticker({
         let lastY = window.scrollY
         let running = false
 
-        // Place the row, and put every item on the path at its current position.
+        // Place the row, and put the items in view on the path at their current positions.
+        // Only those: the rest (over half, with the copy) are clipped away, so restyling them
+        // every frame would be wasted. Each is bent again as it comes round, a little before
+        // it reaches the edge (EDGE_ROOM).
         const draw = () => {
           const x = -gsap.utils.wrap(0, lap, travelled)
           setX(x)
           if (!path) return
-          items.forEach((item, i) => {
-            const { y, angle } = path(centres[i] + x - middle)
-            item.style.transform = `translateY(${y}px) rotate(${angle}deg)`
-          })
+          for (let i = 0; i < items.length; i++) {
+            const centre = centres[i] + x
+            if (centre < -reach[i] || centre > span + reach[i]) continue
+            const { y, angle } = path(centre - middle)
+            items[i].style.transform = `translateY(${y}px) rotate(${angle}deg)`
+          }
         }
 
         const tick = (time, deltaMs) => {
@@ -120,11 +133,11 @@ export default function Ticker({
             // a set with a filter on it — as while the hero intro blurs the sets in — becomes
             // its items' offsetParent, and the copy's items would measure as the first set's.)
             const origin = track.current.getBoundingClientRect().left
-            centres = items.map((item) => {
-              const box = item.getBoundingClientRect()
-              return (box.left + box.right) / 2 - origin
-            })
-            middle = el.clientWidth / 2
+            const boxes = items.map((item) => item.getBoundingClientRect())
+            centres = boxes.map((box) => (box.left + box.right) / 2 - origin)
+            reach = boxes.map((box) => box.width / 2 + EDGE_ROOM)
+            span = el.clientWidth
+            middle = span / 2
           }
           draw()
         }

@@ -6,12 +6,77 @@ import styles from './ScreenCard.module.css'
 const SIZES =
   '(min-width: 1200px) 682px, (min-width: 900px) 600px, (min-width: 640px) calc(100vw - 82px), calc(100vw - 50px)'
 
+// The toolbar's icons, drawn on a 16px grid in the frame's line weight.
+const ICONS = {
+  back: 'M12.5 8h-9M7 4.5 3.5 8 7 11.5',
+  forward: 'M3.5 8h9M9 4.5 12.5 8 9 11.5',
+  reload: 'M12.5 8a4.5 4.5 0 1 1-1.32-3.18M11.5 2.25v2.75H8.75',
+  lock: 'M5.25 7V5.25a2.75 2.75 0 0 1 5.5 0V7M4 7h8v6H4z',
+}
+
+function Icon({ name, className }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none">
+      <path
+        d={ICONS[name]}
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 /**
- * A project's screen in a browser frame, linking to the case study. Without its image file,
- * the frame shows the project's name on the tint instead — always 16:10.
+ * The browser's top, all decoration: the window bar (its three dots), then the toolbar —
+ * back, forward (greyed: nowhere to go), reload, the address (padlock, host, then path; an
+ * empty field without a URL) and the menu.
+ */
+function BrowserChrome({ url = '' }) {
+  const slash = url.indexOf('/')
+  const host = slash < 0 ? url : url.slice(0, slash)
+  const path = slash < 0 ? '' : url.slice(slash)
+
+  return (
+    <div aria-hidden="true">
+      <div className={styles.bar}>
+        <span />
+        <span />
+        <span />
+      </div>
+      <div className={styles.toolbar}>
+        <Icon name="back" className={styles.icon} />
+        <Icon name="forward" className={`${styles.icon} ${styles.off}`} />
+        <Icon name="reload" className={styles.icon} />
+        <div className={styles.address}>
+          {url && (
+            <>
+              <Icon name="lock" className={styles.lock} />
+              <span className={styles.url}>
+                <span className={styles.host}>{host}</span>
+                {path}
+              </span>
+            </>
+          )}
+        </div>
+        <svg className={styles.icon} viewBox="0 0 16 16" fill="currentColor">
+          <circle cx="8" cy="3.5" r="1.1" />
+          <circle cx="8" cy="8" r="1.1" />
+          <circle cx="8" cy="12.5" r="1.1" />
+        </svg>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A project's screen in a browser frame — a picture only (the case study button is the way
+ * in). Without its image file, the frame shows the project's name on the tint instead —
+ * always the designs' shape, 1512 × 902.
  */
 export default function ScreenCard({ project, eager = false, className = '' }) {
-  const { title, caption, href, image } = project
+  const { caption, image, url } = project
   const { src, srcSet } = resolveImage(image.src)
   // A file that won't load: try once more without the @2x copy, then the placeholder.
   const [failures, setFailures] = useState(0)
@@ -20,39 +85,28 @@ export default function ScreenCard({ project, eager = false, className = '' }) {
 
   return (
     <div className={className}>
-      <a
-        className={styles.link}
-        href={href}
-        aria-label={`Open ${title} case study`}
-        data-cursor="scale"
-      >
-        <div className={styles.frame}>
-          <div className={styles.bar} aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-          <div className={styles.shot}>
-            {showImage ? (
-              <img
-                key={failures}
-                className={styles.image}
-                src={src}
-                srcSet={useSrcSet ? srcSet : undefined}
-                sizes={useSrcSet ? SIZES : undefined}
-                width="1460"
-                height="912"
-                alt={image.alt}
-                loading={eager ? undefined : 'lazy'}
-                decoding={eager ? undefined : 'async'}
-                onError={() => setFailures((n) => n + 1)}
-              />
-            ) : (
-              <span className={styles.placeholder}>{caption}</span>
-            )}
-          </div>
+      <div className={styles.frame}>
+        <BrowserChrome url={url} />
+        <div className={styles.shot}>
+          {showImage ? (
+            <img
+              key={failures}
+              className={styles.image}
+              src={src}
+              srcSet={useSrcSet ? srcSet : undefined}
+              sizes={useSrcSet ? SIZES : undefined}
+              width="1512"
+              height="902"
+              alt={image.alt}
+              loading={eager ? undefined : 'lazy'}
+              decoding={eager ? undefined : 'async'}
+              onError={() => setFailures((n) => n + 1)}
+            />
+          ) : (
+            <span className={styles.placeholder}>{caption}</span>
+          )}
         </div>
-      </a>
+      </div>
     </div>
   )
 }

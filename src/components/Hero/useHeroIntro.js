@@ -18,6 +18,7 @@ const T = {
   lines: 2, // drawn in this long (their pulses then run on off the ends)
   meta: 2, // the status line, the meta blocks and the logos, together, as each headline line
   overlap: 0.6, // after the gradient, each step starts this much before the previous one ends
+  metaLead: 1, // and the meta step this much sooner still
 }
 
 const BLUR = 'blur(16px)'
@@ -25,13 +26,10 @@ const BLUR = 'blur(16px)'
 const DESKTOP = '(min-width: 1120px)'
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
-// Start once the web fonts are in, so the headline doesn't swap fonts mid-fade.
+// Start once the web font is in, so the headline doesn't swap fonts mid-fade.
 function whenFontsReady(timeoutMs = 1500) {
   if (!document.fonts?.load) return Promise.resolve()
-  const loaded = Promise.all([
-    document.fonts.load('400 56px "Google Sans Flex"'),
-    document.fonts.load('400 40px "Azeret Mono"'),
-  ])
+  const loaded = document.fonts.load('400 56px "Google Sans Flex"')
   const timeout = new Promise((resolve) => setTimeout(resolve, timeoutMs))
   return Promise.race([loaded, timeout]).catch(() => {})
 }
@@ -62,6 +60,8 @@ export function useHeroIntro(scope, { backdropRef, horizonRef, clientsRef }) {
       const stems = lines.map((svg) => svg.querySelector('[data-part="stem"]'))
       const branches = lines.flatMap((svg) => [...svg.querySelectorAll('[data-part="branch"]')])
       const pulses = lines.flatMap((svg) => [...svg.querySelectorAll('[data-part="pulse"]')])
+      // The loop's pulses (ConnectorLine.jsx), held till the lines are drawn.
+      const runs = lines.flatMap((svg) => [...svg.querySelectorAll('[data-part="run"]')])
       // The second pulse of each pair, and the clip that shows it past the fork only.
       const secondPulses = lines.flatMap((svg) => {
         const clip = `url(#${svg.querySelector('[data-part="fork-clip"]').id})`
@@ -78,13 +78,14 @@ export function useHeroIntro(scope, { backdropRef, horizonRef, clientsRef }) {
       const logoSets = [...ticker.firstElementChild.children]
       const showLines = window.matchMedia(DESKTOP).matches
 
-      // Hands the pulses back to their CSS loop, which starts from here.
-      const releasePulses = () =>
+      // Parks the intro's pulses and starts the loop's (CSS), which counts from here.
+      const releasePulses = () => {
+        runs.forEach((el) => el.style.removeProperty('animation-name'))
         pulses.forEach((el) => {
-          el.style.removeProperty('animation-name')
           el.style.removeProperty('stroke-dashoffset')
           el.style.removeProperty('clip-path')
         })
+      }
 
       const tl = gsap.timeline({
         paused: true,
@@ -136,8 +137,8 @@ export function useHeroIntro(scope, { backdropRef, horizonRef, clientsRef }) {
           branches.forEach((el) => (el.style.strokeDasharray = `${branch} ${branchLength}`))
           pulses.forEach((el) => (el.style.strokeDashoffset = `${dash - out}px`))
         }
-        // (Only the name: the rest of the animation, its delay included, is set per pulse.)
-        pulses.forEach((el) => (el.style.animationName = 'none'))
+        // The loop held off (only its name: the rest, its delay included, is set per pulse).
+        runs.forEach((el) => (el.style.animationName = 'none'))
         secondPulses.forEach(({ el, clip }) => (el.style.clipPath = clip))
         drawTo(0) // nothing drawn till it starts
 
@@ -166,7 +167,7 @@ export function useHeroIntro(scope, { backdropRef, horizonRef, clientsRef }) {
           duration: T.meta,
           ease: 'power2.out',
         },
-        `-=${T.overlap}`,
+        `-=${T.overlap + T.metaLead}`,
       )
 
       let cancelled = false

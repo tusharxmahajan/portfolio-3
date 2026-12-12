@@ -1,0 +1,234 @@
+/*
+ * Gallery (Gallery.jsx) — after the projects: work tiles, four in a row, in a field of empty
+ * squares, the same size, that fades away towards every edge of the section. The four work
+ * tiles and their gaps run exactly the width of the projects' content (Projects.module.css:
+ * .inner), so the tiles are squares sized from it, scaling with the screen; the gaps open up
+ * on wider screens, keeping the tiles smaller:
+ *   base      < 640px    the screen less 24px each side, 8px gaps     (375px: 76px tiles)
+ *   ≥ 640px              up to 800px wide, 12px gaps                  (640px: 131px)
+ *   ≥ 900px              800px, 24px gaps                             (182px)
+ *   ≥ 1120px             up to 1200px, 32px gaps                      (1120px: 220px)
+ *   ≥ 1344px             1200px, 32px gaps                            (276px)
+ * Corners step up with them. A row of empty squares above the work and one below; the field
+ * runs off the sides.
+ */
+
+/* ---------- Tokens ---------- */
+
+.section {
+  /* White, as the projects above, so the field fades into the page with no edge. */
+  --bg: var(--color-white);
+  --bg-clear: rgb(255 255 255 / 0);
+  /* The light blue of an empty project screen (--shot-bg, #e6f4fa), halfway to white. */
+  --blank: #f2f9fc;
+  --gap: var(--space-8);
+  --radius: var(--space-12);
+  /* The projects' content box (Projects.module.css), which the work lines up with. */
+  --inset: var(--space-24);
+  --content-max: 1512px;
+  /* The work's width, the projects' content: the section (100cqw, as it's the container)
+     up to the content's widest, less the inset either side. --work-columns is set from
+     Gallery.jsx. (These resolve where they're used, against the section.) */
+  --work-width: calc(min(100cqw, var(--content-max)) - 2 * var(--inset));
+  --tile: calc(
+    (var(--work-width) - (var(--work-columns) - 1) * var(--gap)) / var(--work-columns)
+  );
+  /* The empty squares fade out over one tile (and its gap) in from each edge. */
+  --fade: calc(var(--tile) + var(--gap));
+
+  /* Focus */
+  --focus-ring: 2px solid var(--color-cyan);
+  --focus-offset: 3px;
+}
+
+@media (min-width: 640px) {
+  .section {
+    --gap: var(--space-12);
+    --radius: var(--space-16);
+    --inset: var(--space-40);
+    --content-max: 880px;
+  }
+}
+
+@media (min-width: 900px) {
+  .section {
+    --gap: var(--space-24);
+    --radius: var(--space-24);
+  }
+}
+
+@media (min-width: 1120px) {
+  .section {
+    --gap: var(--space-32);
+    --inset: var(--space-72);
+    --content-max: calc(1200px + 2 * var(--inset)); /* 1200px of content */
+  }
+}
+
+@media (min-width: 1200px) {
+  .section {
+    --radius: var(--space-32);
+  }
+}
+
+/* ---------- Section ---------- */
+
+/* Above the hero's content (pinned underneath for the rest of the page), so that stays
+   covered. The field is wider than the section: it's cut off at the sides. The container
+   the tiles are sized from (--work-width). */
+.section {
+  position: relative;
+  z-index: 2;
+  overflow: clip;
+  container-type: inline-size;
+  background: var(--bg);
+}
+
+/* The fade: the page's white, solid at each edge and clear --fade in, over the empty
+   squares but under the work (.work), which stays crisp. */
+.section::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--bg),
+      var(--bg-clear) var(--fade),
+      var(--bg-clear) calc(100% - var(--fade)),
+      var(--bg)
+    ),
+    linear-gradient(
+      to right,
+      var(--bg),
+      var(--bg-clear) var(--fade),
+      var(--bg-clear) calc(100% - var(--fade)),
+      var(--bg)
+    );
+}
+
+/* The section's heading, for screen readers only. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Field ---------- */
+
+/* Centred across the section, however far it runs past its sides. (By its margins, not a
+   transform, which would lift the whole field, work and all, under the fade.) */
+.field {
+  --field-width: calc(var(--columns) * var(--tile) + (var(--columns) - 1) * var(--gap));
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--tile));
+  grid-auto-rows: var(--tile);
+  gap: var(--gap);
+  width: var(--field-width);
+  margin-inline: calc((100% - var(--field-width)) / 2);
+}
+
+/* Placed in the middle columns (Gallery.jsx), its tiles on the field's own tracks; above the
+   fade. */
+.work {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blank {
+  border-radius: var(--radius);
+  background: var(--blank);
+}
+
+/* ---------- Folder ---------- */
+
+/* A folder (Gallery.jsx: FolderTile), on its own, as wide as the square and centred in it.
+   Its pages, spread out when it opens, run past the square: raised over the tiles beside it
+   while it's open, or under the pointer or focus (as it closes). */
+.folderCell {
+  position: relative;
+}
+
+.folderCell:has([data-open]),
+.folderCell:hover,
+.folderCell:focus-within {
+  z-index: 1;
+}
+
+.folder {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+
+/* Only marks the folder for the cursor (Gallery.jsx): no box of its own, so the pointer
+   shows over the folder alone, not the square around it. */
+.folderPointer {
+  display: contents;
+}
+
+/* The folder's shadow, the raised tiles' (--tile-shadow, index.css) in place of its own soft
+   pool under the front: its ground (Folder.css: .folder-ground), placed at the foot of the
+   folder and moving with it, made a box the size of the folder's body. (Full strength: the
+   folder only deepens it a little on hover, but it should match the tiles.) Specific enough
+   to beat Folder.css's own (.folder-root[data-mode='flap'] .folder-ground), loaded later. */
+.folder :global(.folder-root[data-mode] .folder-ground) {
+  height: var(--folder-h);
+  margin-top: calc(-1 * var(--folder-h));
+  border-radius: var(--folder-r);
+  background: none;
+  box-shadow: var(--tile-shadow);
+  filter: none;
+  opacity: 1 !important;
+}
+
+/* ---------- Work tile ---------- */
+
+/* Raised off the page as the project screens are (index.css): a hairline ring (a shadow,
+   not a border, which browsers round up to 1px) and a shadow falling below. */
+.tile {
+  position: relative;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--blank);
+  box-shadow:
+    0 0 0 var(--tile-stroke) var(--tile-stroke-color),
+    var(--tile-shadow);
+}
+
+.link {
+  display: block;
+  height: 100%;
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.tile:has(.link:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

@@ -1,0 +1,176 @@
+/*
+ * About (About.jsx) — after the gallery: the statement (StatementTitle, with its own styles:
+ * the lead over the stepped connector line, the full width of the screen), then the story and
+ * the personas — one under the other, centred, in a narrower column; side by side from 900px,
+ * on the projects' column.
+ */
+
+/* ---------- Tokens ---------- */
+
+.section {
+  /* Colour */
+  --navy: var(--color-navy);
+  --text-body: rgb(3 4 94 / 0.68);
+  --text-label: rgb(3 4 94 / 0.58);
+  --divider: rgb(3 4 94 / 0.08);
+  /* A hairline: one device pixel on a retina screen (1px on a standard one). */
+  --divider-stroke: 0.5px;
+
+  /* Type */
+  --label-lh: 20px; /* the personas' heading: 12px type (index.css), tighter than its 24px */
+  --story-size: 16px;
+  --story-lh: 24px;
+  --persona-size: 15px;
+  --persona-lh: 24px;
+  --text-tracking: 0.02em; /* the story and the personas */
+
+  /* Layout */
+  --inset: var(--space-24);
+  --content-max: 1512px;
+  --body-max: 640px; /* the story and the personas: about 70 characters a line */
+  --section-top: 0; /* straight on from the gallery (its faded last row of empty squares) */
+  --section-bottom: 0; /* straight into the footer (its portrait) */
+  --body-top: var(--space-48);
+  --row-gap: var(--space-40);
+  --story-gap: var(--space-16);
+  --personas-top: var(--space-8);
+  --persona-pad: var(--space-12);
+  --persona-art: var(--space-64); /* the character before each persona */
+  --persona-art-gap: var(--space-16);
+}
+
+@media (min-width: 640px) {
+  .section {
+    --inset: var(--space-40);
+    --content-max: 880px;
+  }
+}
+
+@media (min-width: 900px) {
+  .section {
+    --body-top: var(--space-64);
+    --column-gap: var(--space-64);
+    --column-max: 520px; /* side by side: the story and the personas, each, at most */
+  }
+}
+
+@media (min-width: 1120px) {
+  .section {
+    --inset: var(--space-72);
+    --content-max: calc(1200px + 2 * var(--inset));
+  }
+}
+
+/* ---------- Section ---------- */
+
+/* White, above the hero's content (pinned underneath for the rest of the page), so that
+   stays covered. */
+.section {
+  position: relative;
+  z-index: 2;
+  padding: var(--section-top) 0 var(--section-bottom);
+  background: var(--color-white);
+  color: var(--navy);
+  text-align: center;
+}
+
+.inner {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--inset);
+}
+
+.label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--label-lh);
+  letter-spacing: var(--type-label-tracking);
+  font-weight: 400;
+  color: var(--text-label);
+}
+
+/* The section's heading, for screen readers only. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+/* The story, then the personas: one column, centred. */
+.body {
+  display: grid;
+  gap: var(--row-gap);
+  max-width: var(--body-max);
+  margin: var(--body-top) auto 0;
+}
+
+/* From 900px, side by side across the column, equally wide (520px at most, any room left over
+   going between them: the story on the column's left edge, the personas on its right), their
+   tops level, each from its left edge. */
+@media (min-width: 900px) {
+  .body {
+    grid-template-columns: repeat(2, minmax(0, var(--column-max)));
+    justify-content: space-between;
+    align-items: start;
+    column-gap: var(--column-gap);
+    max-width: none;
+    text-align: left;
+  }
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--story-gap);
+  font-family: var(--font-sans);
+  font-size: var(--story-size);
+  line-height: var(--story-lh);
+  letter-spacing: var(--text-tracking);
+  color: var(--text-body);
+  text-wrap: pretty;
+}
+
+/* A hairline between each persona, and under the last. While the section is centred (under
+   900px), centred as a block, as wide as its widest row, so the characters line up. */
+.personas {
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--personas-top) auto 0;
+  padding: 0;
+  list-style: none;
+  box-shadow: inset 0 calc(-1 * var(--divider-stroke)) 0 var(--divider);
+}
+
+/* Its character, then its name. */
+.personas li {
+  display: flex;
+  align-items: center;
+  gap: var(--persona-art-gap);
+  text-align: left;
+  padding: var(--persona-pad) 0;
+  box-shadow: inset 0 var(--divider-stroke) 0 var(--divider);
+  font-family: var(--font-sans);
+  font-size: var(--persona-size);
+  line-height: var(--persona-lh);
+  letter-spacing: var(--text-tracking);
+}
+
+/* Beside the story: across its column. */
+@media (min-width: 900px) {
+  .personas {
+    width: auto;
+    margin-inline: 0;
+  }
+}
+
+.personaArt {
+  flex: none;
+  width: var(--persona-art);
+  height: var(--persona-art);
+}

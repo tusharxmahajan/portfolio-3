@@ -1,4 +1,9 @@
+import { useRef } from 'react'
+import About from './components/About/About.jsx'
 import Cursor from './components/Cursor/Cursor.jsx'
+// import EdgeLens from './components/EdgeLens/EdgeLens.jsx'
+import Footer from './components/Footer/Footer.jsx'
+import Gallery from './components/Gallery/Gallery.jsx'
 import Hero from './components/Hero/Hero.jsx'
 import { isHeroLightAt } from './components/Hero/gradient.js'
 // import MorphSlider from './components/MorphSlider/MorphSlider.jsx'
@@ -11,12 +16,16 @@ import { useSmoothScroll } from './hooks/useSmoothScroll.js'
 
 export default function App() {
   useSmoothScroll()
+  const projects = useRef(null)
+  const gallery = useRef(null)
 
   return (
     <>
       <main>
         <Hero />
-        <Projects />
+        <Projects ref={projects} />
+        <Gallery ref={gallery} />
+        <About />
         {/* Everything else after the logos is off for now. */}
         {/* <WhiteBlock /> */}
         {/* <Statement /> */}
@@ -24,6 +33,10 @@ export default function App() {
         {/* <MorphSlider /> */}
         {/* <Work /> */}
       </main>
+      <Footer />
+      {/* The glass lens along the screen's top and bottom edges, over the projects and gallery
+          — off for now. */}
+      {/* <EdgeLens startRef={projects} endRef={gallery} /> */}
       <Cursor isLightAt={isHeroLightAt} />
     </>
   )

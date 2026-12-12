@@ -34,13 +34,13 @@
 }
 
 /* How far the first screen sits above its natural place: the content (.band) by
-   --content-lift, the gradient's bottom curve (.backdrop) by --gradient-lift, 48px more —
+   --content-lift, the gradient's bottom curve (.backdrop) by --gradient-lift, 40px more —
    and with the curve, the horizon, the logos and the rest of the page. */
 .hero,
 .backdrop,
 .horizon {
-  --content-lift: calc(var(--space-40) + var(--space-48)); /* 88px */
-  --gradient-lift: calc(var(--content-lift) + var(--space-48)); /* 136px */
+  --content-lift: var(--space-32);
+  --gradient-lift: calc(var(--space-24) + var(--space-48)); /* 72px */
 }
 
 .hero {
@@ -55,7 +55,9 @@
   justify-content: center;
   min-height: calc(100vh - var(--clients-h) + var(--hero-extra));
   min-height: calc(100svh - var(--clients-h) + var(--hero-extra));
-  padding: var(--space-112) 0 var(--space-160);
+  /* 128px on top: less the content's 32px lift, the headline clears the top row (its 32px
+     margin and 40px height) by at least 24px, however short the screen. */
+  padding: var(--space-128) 0 var(--space-160);
   overflow: hidden;
   isolation: isolate;
   color: var(--color-white);
@@ -78,7 +80,7 @@
 
 /* The gradient — a perfect circle — and its box (.backdrop, and .horizon over it), which runs
    from the page's top edge down to the gradient's bottom curve: the hero's height less
-   --gradient-lift (136px). The horizon, the logos and the rest of the page follow it.
+   --gradient-lift (72px). The horizon, the logos and the rest of the page follow it.
    The circle's bottom sits on the box's bottom edge; its radius, --glow-r, is set by Hero.jsx
    (from gradient.js, which shares all of this geometry): 1.25 × the screen's width, or the
    box's height if that's more — so its centre is above the screen, or on its top edge.
@@ -188,7 +190,7 @@
   width: 100%;
   padding-inline: var(--space-24);
   text-align: center;
-  /* --content-lift (88px) higher than its centred place (the gradient, .backdrop, a little
+  /* --content-lift (32px) higher than its centred place (the gradient, .backdrop, a little
      more). */
   translate: 0 calc(-1 * var(--content-lift));
 }
@@ -212,10 +214,10 @@
 }
 
 .tagline {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 24px;
   line-height: 32px;
-  letter-spacing: -1px;
+  letter-spacing: 0.05em; /* opened up: 2px at the 40px desktop size */
   color: transparent;
   background-image: linear-gradient(to top, rgb(255 255 255 / 0) 0%, rgb(255 255 255) 169.79%);
   -webkit-background-clip: text;
@@ -243,18 +245,41 @@
 
 /* ---------- Status ---------- */
 
-/* "open to new opportunities", on a glass tag (GlassTag): label type, after a live light —
-   the "i"'s cyan dot, with a ring pulsing out of it — 14px clear of the text. The light sits
-   in the tag's round left end, and its ripple fills that end (the tag clips it). Centred
-   under the headline, midway between it and the meta blocks (as far from them as the
-   headline is); on desktop, on the meta blocks' last line. */
+/* ---------- Top row ---------- */
+
+/* At the top of the screen, centred: my photo, then "open to new opportunities", on two
+   glass tags (GlassTag) of one height, 40px. */
+.top {
+  position: absolute;
+  top: var(--space-32);
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-8);
+  translate: -50% 0;
+}
+
+/* The photo, a 34px circle, 3px in from the tag's edge all round (off the 4/8 grid, as
+   asked). */
+.avatar {
+  padding: 3px;
+}
+
+.avatar img {
+  width: calc(var(--space-40) - 6px);
+  height: calc(var(--space-40) - 6px);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* The status: label type, after a live light — the "i"'s cyan dot, with a ring pulsing out
+   of it — 14px clear of the text. The light sits in the tag's round left end, and its ripple
+   fills that end (the tag clips it). */
 .status {
   --status-pad: var(--space-8); /* above and below the text */
-  justify-self: center;
-  margin-bottom: var(--space-16);
   padding: var(--status-pad) 20px var(--status-pad) var(--space-16);
   gap: 14px; /* (off the 4/8 grid, by eye) */
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-label-size);
   line-height: var(--type-label-lh);
   letter-spacing: var(--type-label-tracking);
@@ -311,7 +336,7 @@
 }
 
 .label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-label-size);
   line-height: var(--type-label-lh);
   letter-spacing: var(--type-label-tracking);
@@ -377,9 +402,8 @@
   overflow-x: clip;
 }
 
-.line svg {
+.line > * {
   flex: none;
-  max-width: none;
 }
 
 .lineLeft {
@@ -390,7 +414,8 @@
   justify-content: flex-start;
 }
 
-.lineRight svg {
+/* The line, and its pulses with it (ConnectorLine). */
+.lineRight > * {
   transform: scaleX(-1);
 }
 
@@ -454,6 +479,12 @@
   /* Both ends fade out. */
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+
+/* What the ticker moves along the curve (Hero.jsx): a bare box around each logo. */
+.logoSlot {
+  display: flex;
+  flex: none;
 }
 
 /* Each logo is its (white) artwork used as a mask over a smooth gradient of the two rim
@@ -531,9 +562,8 @@
     text-align: left;
   }
 
-  /* The headline, then the status, each across both columns; the meta blocks below. */
-  .title,
-  .status {
+  /* The headline across both columns; the meta blocks below. */
+  .title {
     grid-column: 1 / -1;
     margin-bottom: var(--space-32);
   }
@@ -547,7 +577,6 @@
   .tagline {
     font-size: var(--type-tagline-size);
     line-height: var(--type-tagline-lh);
-    letter-spacing: var(--type-tagline-tracking);
     white-space: nowrap;
   }
 
@@ -617,23 +646,10 @@
     margin: calc((var(--space-56) - var(--space-112)) / 2) 0;
   }
 
-  /* On the last line of "worked across" and "previously" ("B2B SaaS …", "4 yrs of exp"):
-     below their label and first line, in a line of their height. */
-  .status {
-    grid-area: 3 / 2;
-    align-self: start;
-    /* (The pill's padding taken off around it: the text keeps its line, the row its height.) */
-    margin: calc(var(--type-label-lh) + var(--type-body-lh) - var(--status-pad)) 0
-      calc(-1 * var(--status-pad));
-    line-height: var(--type-body-lh);
-    /* The mono label type sits 1px higher in the line than the body type: onto its baseline. */
-    translate: 0 1px;
-  }
-
-  /* 48px in from the band's edges (88px from the screen's, at the band's 40px padding),
+  /* 80px in from the band's edges (120px from the screen's, at the band's 40px padding),
      drawing the blocks in towards the headline. */
   .meta {
-    padding-inline: var(--space-48);
+    padding-inline: calc(var(--space-48) + var(--space-32));
     white-space: nowrap;
   }
 

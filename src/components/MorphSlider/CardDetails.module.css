@@ -3,7 +3,7 @@
 /* ---------- Shared ---------- */
 
 .label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-label-size);
   line-height: var(--type-label-lh);
   letter-spacing: var(--type-label-tracking);
@@ -146,7 +146,7 @@ a.pill:hover {
 }
 
 .index {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 32px;
   line-height: 40px;
   color: var(--color-cyan-dark);

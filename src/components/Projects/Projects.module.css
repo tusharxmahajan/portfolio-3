@@ -31,15 +31,13 @@
   --title-gradient-start: var(--cyan);
   --title-gradient: linear-gradient(119deg, var(--title-gradient-start) 0%, var(--navy) 100%);
 
-  /* Motion: hovering a screen zooms its image in slightly; hovering the button lifts it. */
+  /* Motion: hovering the button lifts it. */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --zoom-duration: 600ms;
   --button-duration: 300ms;
   --button-lift: -1px;
-  --zoom: 1.02;
 
-  /* Type — sans for what's read, mono for metadata (as in the hero) */
-  --mono-tracking: var(--type-label-tracking); /* 0.6px */
+  /* Type */
+  --label-tracking: var(--type-label-tracking); /* 0.6px */
   --title-size: 24px;
   --title-lh: 30px;
   --title-tracking: -0.3px;
@@ -58,7 +56,7 @@
   /* The logos' band ends 112px above the fold (Hero.module.css), so the first project peeks
      out 32px above the bottom of the first screen. */
   --section-top: calc(var(--space-112) - var(--space-32)); /* 80px */
-  --section-bottom: 120px;
+  --section-bottom: var(--space-40);
 
   /* Projects */
   --project-gap: var(--space-72); /* between one project's last line and the next's first */
@@ -80,25 +78,29 @@
 
   /* Screen cards */
   --frame-radius: var(--space-12);
-  /* A hairline: one device pixel on a retina screen (1px on a standard one). */
-  --frame-stroke: 0.5px;
-  /* A tile standing off the page, lit from above: its shadow falls below it only. Darkest
-     right under the bottom edge, then softer and narrower the further it falls (each layer
-     twice as far and as soft as the last, pulled in at the sides by half its blur), so none
-     of it spills out at the sides or the top. */
-  --frame-shadow:
-    0 1px 1px rgb(3 4 94 / 0.08),
-    0 2px 2px -1px rgb(3 4 94 / 0.06),
-    0 4px 4px -2px rgb(3 4 94 / 0.06),
-    0 8px 8px -4px rgb(3 4 94 / 0.06),
-    0 16px 16px -8px rgb(3 4 94 / 0.06),
-    0 32px 32px -16px rgb(3 4 94 / 0.06);
+  /* The site's raised tile (index.css), shared with the gallery's work. */
+  --frame-stroke: var(--tile-stroke);
+  --frame-shadow: var(--tile-shadow);
   --bar-height: 28px;
   --bar-pad: var(--space-12);
   --bar-border: rgb(3 4 94 / 0.06);
   --bar-dot: var(--space-8);
   --bar-dot-gap: 6px;
   --bar-dot-color: rgb(3 4 94 / 0.14);
+  /* The browser toolbar under it: back, forward, reload, the address, the menu. */
+  --toolbar-height: var(--bar-height); /* 28px, as the window bar */
+  --toolbar-gap: var(--space-8); /* between the icons */
+  --toolbar-icon: var(--space-12);
+  --toolbar-icon-color: rgb(3 4 94 / 0.4);
+  --toolbar-icon-off: rgb(3 4 94 / 0.16); /* forward: nowhere to go */
+  --address-height: var(--space-16);
+  --address-pad: var(--space-8);
+  --address-bg: rgb(3 4 94 / 0.04);
+  --address-icon: var(--space-12);
+  --url-size: var(--type-label-size); /* 12px */
+  --url-lh: var(--space-16);
+  --url-host: rgb(3 4 94 / 0.68);
+  --url-path: rgb(3 4 94 / 0.4);
 
   /* Focus */
   --focus-ring: 2px solid var(--cyan);

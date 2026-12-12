@@ -94,7 +94,7 @@
 .year,
 .capabilities,
 .ctaLabel {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--type-label-size);
   line-height: var(--type-label-lh);
   letter-spacing: var(--type-label-tracking);

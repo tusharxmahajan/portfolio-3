@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import iDot from '../../assets/i-dot.svg'
+import avatar from '../../assets/tushar-mahajan.webp'
 import GlassTag from '../GlassTag/GlassTag.jsx'
 import Ticker from '../Ticker/Ticker.jsx'
 import ConnectorLine from './ConnectorLine.jsx'
@@ -134,6 +135,18 @@ export default function Hero() {
   return (
     <>
       <section ref={heroRef} className={styles.hero}>
+        <div className={styles.top} data-meta="top">
+          <GlassTag className={styles.avatar}>
+            <img src={avatar} width="34" height="34" alt="Tushar Mahajan" />
+          </GlassTag>
+          <GlassTag as="p" size="md" className={styles.status}>
+            <span className={styles.live} aria-hidden="true">
+              <img src={iDot} width="7" height="7" alt="" />
+            </span>
+            open to new opportunities
+          </GlassTag>
+        </div>
+
         <div className={styles.band}>
           <h1 className={styles.title}>
             <span className={styles.headline} data-anim="headline">
@@ -149,13 +162,6 @@ export default function Hero() {
               &amp; for machines
             </span>
           </h1>
-
-          <GlassTag as="p" size="md" className={styles.status} data-meta="status">
-            <span className={styles.live} aria-hidden="true">
-              <img src={iDot} width="7" height="7" alt="" />
-            </span>
-            open to new opportunities
-          </GlassTag>
 
           <div className={`${styles.meta} ${styles.hi}`} data-meta="hi">
             <p className={styles.label}>hi</p>
@@ -239,13 +245,16 @@ export default function Hero() {
           data-anim="logos"
         >
           {LOGOS.map(({ name, src, width, height }) => (
-            <span
-              key={name}
-              className={styles.logo}
-              role="img"
-              aria-label={name}
-              style={{ '--logo': `url("${src}")`, aspectRatio: `${width} / ${height}` }}
-            />
+            // The ticker moves and turns the slot along the curve, every frame, not the logo:
+            // restyling a logo (its mask and gradients) is costly, the bare slot isn't.
+            <span key={name} className={styles.logoSlot}>
+              <span
+                className={styles.logo}
+                role="img"
+                aria-label={name}
+                style={{ '--logo': `url("${src}")`, aspectRatio: `${width} / ${height}` }}
+              />
+            </span>
           ))}
         </Ticker>
       </div>

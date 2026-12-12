@@ -2,9 +2,10 @@
  * Projects — the Projects section's content, in order (Projects.jsx). Values in [brackets]
  * are placeholders, shown as they are; in development a warning lists any that are left.
  *
- * Screenshots go in src/assets/projects/ under the file name in image.src, 16:10, exported
- * at 1460 × 912. A copy at twice that (2920 × 1824) named with @2x (procurement@2x.png) is
- * served to sharper screens. A missing file shows a tinted box with the caption instead.
+ * Screenshots go in src/assets/projects/ under the file name in image.src, exported at the
+ * designs' frame, 1512 × 902 — sharp on retina screens already. A copy at twice that
+ * (3024 × 1804) named with @2x (procurement@2x.png), optional, is served to sharper ones.
+ * A missing file shows a tinted box with the caption instead.
  *
  * @typedef {object} Project
  * @property {string} slug          id, and the URL hash that opens the project (#trips)
@@ -14,6 +15,7 @@
  * @property {{ label: string, value: string }[]} meta  exactly 4, shown 2 × 2
  * @property {string} href          the case study
  * @property {{ src: string, alt: string }} image  file name in src/assets/projects/
+ * @property {string} [url]         in the screen's address bar, host then path; blank if none
  */
 
 /** @type {Project[]} */
@@ -31,7 +33,10 @@ export const PROJECTS = [
       { label: 'type', value: 'Client engagement' },
     ],
     href: '/work/agentic-procurement',
-    image: { src: 'procurement.png', alt: 'Agentic procurement workflow screen' },
+    image: {
+      src: 'procurement.png',
+      alt: 'Dice home screen introducing Dice AI: quick actions, suggested questions and an Ask AI bar',
+    },
   },
   {
     slug: 'paas-retro',

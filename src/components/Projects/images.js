@@ -9,9 +9,10 @@ const urls = Object.fromEntries(
   Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]),
 )
 
-// Export widths: 16:10 at the desktop column's ~730px, and twice that.
-const WIDTH_1X = 1460
-const WIDTH_2X = 2920
+// Export widths: the designs' 1512 × 902 frame — already over twice the desktop column's
+// 682px — and twice that.
+const WIDTH_1X = 1512
+const WIDTH_2X = 3024
 
 /** A screenshot's URL, and a srcset when its @2x copy is there too. */
 export function resolveImage(name) {

@@ -37,6 +37,8 @@ const ENABLED = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion:
 // Elements that grow the ring by default. Override per element with data-cursor:
 //   "scale" (grow ring) · "pointer" (grow ring; the system's hand pointer in place of the dot)
 //   · "hide" (fade cursor out) · "default" (no change)
+// or on a container, for the elements inside it that don't set their own (as the system
+// pointer's styles do: Cursor.module.css), e.g. around a component whose markup isn't ours.
 const INTERACTIVE = 'a[href], button, [role="button"], label, input, select, textarea, [data-cursor]'
 
 // "Close k of the gap per 60fps frame", independent of the actual frame rate.
@@ -46,7 +48,7 @@ const lerp = (a, b, t) => a + (b - a) * t
 function modeFor(target) {
   const el = target instanceof Element ? target.closest(INTERACTIVE) : null
   if (!el) return 'default'
-  return el.dataset.cursor || 'scale'
+  return el.closest('[data-cursor]')?.dataset.cursor || 'scale'
 }
 
 // Text links get the underline. Links that set any data-cursor mode (e.g. pill buttons

@@ -1,0 +1,182 @@
+/*
+ * Footer (Footer.jsx) — the hero's gradient circle, mirrored: it rises out of the page's
+ * bottom edge, its rim crossing the middle at the portrait's shoulders and curving down to
+ * the sides, white above it. Its colours run as the hero's, the other way up: the light cyan
+ * rim, then cyan, blue, and navy at the bottom.
+ * In the middle, the portrait (cut out), the page's bottom edge cropping him at the elbows,
+ * his head rising above the curve onto the white; the last row runs across in front of him.
+ * On the projects' column.
+ */
+
+/* ---------- Tokens ---------- */
+
+.footer {
+  /* The portrait: 696 × 1040, the figure filling it, centred on his head. Its bottom 0.15
+     (below his elbows) runs past the page's bottom edge, cropped. */
+  --portrait-height: 480px;
+  --portrait-cut: calc(0.15 * var(--portrait-height)); /* 72px */
+
+  /* The circle: 1.25 × the screen's width across (the hero's ratio) — and at least 720px, so
+     on phones too its dark core stays below the footer's bottom. Its colours spread over
+     --glow-span from the rim in. Its rim crosses the middle 0.4 of the way down the portrait,
+     at his shoulders, so his head and neck are above it. */
+  --glow-r: max(125vw, 720px);
+  --glow-span: 640px;
+  --glow-top: calc(var(--footer-top) + 0.4 * var(--portrait-height));
+
+  /* Colour (the hero's) */
+  --text-label: rgb(255 255 255 / 0.58);
+  --rule: rgb(255 255 255 / 0.16);
+  --rule-stroke: 0.5px;
+
+  /* Space */
+  --inset: var(--space-24);
+  --content-max: 1512px;
+  --footer-top: 0px; /* straight on from the about section (px: it goes into --glow-top's calc) */
+  --end-bottom: var(--space-32); /* the last row → the bottom edge */
+  --end-pad: var(--space-24); /* the hairline → the last row */
+
+  /* Focus */
+  --focus-ring: 1px solid currentColor;
+  --focus-offset: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .footer {
+    --portrait-height: 720px; /* cut: 108px */
+    --inset: var(--space-40);
+    --content-max: 880px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .footer {
+    --portrait-height: 800px; /* cut: 120px */
+    --inset: var(--space-72);
+    --content-max: calc(1200px + 2 * var(--inset)); /* 1200px of content */
+  }
+}
+
+/* ---------- Footer ---------- */
+
+/* White (above the curve), above the hero's content, pinned underneath for the rest of the
+   page, so that stays covered. */
+.footer {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  padding-top: var(--footer-top); /* none below: the portrait runs off the bottom edge */
+  background: var(--color-white);
+}
+
+/* The circle. Its colour stops sit where the hero's do along its depth — each at the same
+   share of --glow-span in from the rim. Clipped to the circle, so the pointer is only over
+   it (and the cursor white) inside the curve. */
+.glow {
+  --centre: 50% calc(var(--glow-top) + var(--glow-r));
+  position: absolute;
+  inset: 0;
+  clip-path: circle(var(--glow-r) at var(--centre));
+  background: radial-gradient(
+    circle var(--glow-r) at var(--centre),
+    rgb(3 4 94) calc(var(--glow-r) - var(--glow-span)),
+    rgb(3 19 105) calc(var(--glow-r) - 0.9 * var(--glow-span)),
+    rgb(3 33 116) calc(var(--glow-r) - 0.8 * var(--glow-span)),
+    rgb(2 62 138) calc(var(--glow-r) - 0.6 * var(--glow-span)),
+    rgb(1 91 160) calc(var(--glow-r) - 0.425 * var(--glow-span)),
+    rgb(0 119 182) calc(var(--glow-r) - 0.25 * var(--glow-span)),
+    rgb(0 150 199) calc(var(--glow-r) - 0.125 * var(--glow-span)),
+    rgb(0 180 216) calc(var(--glow-r) - 0.0625 * var(--glow-span)),
+    rgb(18 186 219) calc(var(--glow-r) - 0.05469 * var(--glow-span)),
+    rgb(36 191 222) calc(var(--glow-r) - 0.04687 * var(--glow-span)),
+    rgb(72 202 228) calc(var(--glow-r) - 0.03125 * var(--glow-span)),
+    rgb(108 213 234) calc(var(--glow-r) - 0.02344 * var(--glow-span)),
+    rgb(144 224 239) calc(var(--glow-r) - 0.01562 * var(--glow-span)),
+    rgb(173 232 244) calc(var(--glow-r) - 0.00781 * var(--glow-span)),
+    rgb(214 244 250) calc(var(--glow-r) - 0.00391 * var(--glow-span)),
+    rgb(255 255 255) var(--glow-r)
+  );
+}
+
+/* The pointer passes through to what's behind (the circle or the white), so the cursor takes
+   its colour from that — over the portrait too. The last row takes it back. */
+.inner {
+  position: relative;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--inset);
+}
+
+/* ---------- Portrait ---------- */
+
+.portrait {
+  width: auto;
+  height: var(--portrait-height);
+  aspect-ratio: 696 / 1040;
+  margin-bottom: calc(-1 * var(--portrait-cut)); /* past the bottom edge, where it's clipped */
+  user-select: none;
+}
+
+/* ---------- Last row ---------- */
+
+/* In front of the portrait, near the bottom edge. Stacked on phones; from 640px, across the
+   column under a hairline: ©, where I am in the middle, and the way back up at the right. */
+.end {
+  position: absolute;
+  z-index: 1;
+  inset-inline: var(--inset);
+  bottom: var(--end-bottom);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  pointer-events: auto;
+  padding-top: var(--end-pad);
+  box-shadow: inset 0 var(--rule-stroke) 0 var(--rule);
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-lh);
+  letter-spacing: var(--type-label-tracking);
+  color: var(--text-label);
+}
+
+@media (min-width: 640px) {
+  .end {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .end > :first-child {
+    justify-self: start;
+  }
+
+  .end > :last-child {
+    justify-self: end;
+  }
+}
+
+.toTop {
+  padding: 0;
+  border: 0;
+  border-radius: var(--space-4);
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.toTop:hover,
+.toTop:focus-visible {
+  color: var(--color-white);
+}
+
+.toTop:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

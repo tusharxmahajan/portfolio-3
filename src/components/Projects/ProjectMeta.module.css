@@ -6,10 +6,10 @@
 }
 
 .label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: var(--meta-label-size);
   line-height: var(--meta-label-lh);
-  letter-spacing: var(--mono-tracking);
+  letter-spacing: var(--label-tracking);
   color: var(--text-label);
 }
 

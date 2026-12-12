@@ -15,7 +15,7 @@ const HEADING_ID = 'projects-heading'
  * On wide screens the screen sits on the left and the project's title and details on the
  * right; on narrow screens they stack: title, screen, details.
  */
-export default function Projects() {
+export default function Projects({ ref }) {
   // A link to #<slug> brings that project into view (no glide). Again on load, in case the
   // browser's own jump to the anchor lands after this.
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function Projects() {
   }, [])
 
   return (
-    <section className={styles.section} aria-labelledby={HEADING_ID}>
+    <section ref={ref} className={styles.section} aria-labelledby={HEADING_ID}>
       {/* Not shown: names the section, and heads its projects, for screen readers. */}
       <h2 id={HEADING_ID} className={styles.srOnly}>
         Selected work

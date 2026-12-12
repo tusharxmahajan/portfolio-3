@@ -1,0 +1,86 @@
+/*
+ * StatementTitle (StatementTitle.jsx) — the lead, centred, and the connector line under it.
+ *   base      < 640px   24/32 lead
+ *   ≥ 640px   tablet    32/40 lead
+ *   ≥ 1120px  desktop   the lead breaks before "product management" (its width)
+ */
+
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink);
+  text-align: center;
+}
+
+/* Cyan → navy, top left to bottom right (5° down), across the words' box. (Positioned: the
+   words' places in it are measured from it.) */
+.lead {
+  --lead-gradient: linear-gradient(95deg, var(--color-cyan) 0%, var(--color-navy) 100%);
+  position: relative;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-24));
+  font-family: var(--font-sans);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 32px;
+  text-wrap: balance;
+  color: transparent;
+  background-image: var(--lead-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Split into lines for the reveal (StatementTitle.jsx): each line paints its own slice of the
+   gradient instead — the lead's size, shifted by the line's place in it (set by JS). */
+.lead[data-split] {
+  background-image: none;
+}
+
+/* One per line, the lead's full width (the text centred in it). */
+.leadLine {
+  display: block;
+  background-image: var(--lead-gradient);
+  background-size: var(--lead-w) var(--lead-h);
+  background-position: calc(-1 * var(--x, 0px)) calc(-1 * var(--y, 0px));
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* "product management, frontend engineering & AI." — the desktop's second line — a step
+   heavier: in three pieces, each kept on one line, so it can still wrap between them on
+   narrower screens. (The reveal's line split mis-groups the lines around a nested span that
+   breaks across two.) */
+.strong {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The connector line (HeadingLine.jsx), the full width of the box, 40px under the lead. */
+.line {
+  align-self: stretch;
+  margin-top: var(--space-40);
+}
+
+.line svg {
+  display: block;
+}
+
+@media (min-width: 640px) {
+  .lead {
+    max-width: min(720px, 100% - 2 * var(--space-40));
+    font-size: 32px;
+    line-height: 40px;
+  }
+}
+
+@media (min-width: 1120px) {
+  /* Two lines, the second starting at "product management": 25em fits the first line (24em)
+     but not the next word. (Set by width, not a <br>: the reveal's line split would break at
+     a <br> at every size, whether it's shown or not.) */
+  .lead {
+    max-width: 25em;
+    text-wrap: wrap;
+  }
+}
