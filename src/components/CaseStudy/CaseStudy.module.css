@@ -1,0 +1,395 @@
+/*
+ * The case study overlay (CaseStudy.jsx): white over the whole page, the slides in a row
+ * across it, a bar of chapters with the close button at the bottom.
+ *   base                          stacked: slides one under another, the title and the close
+ *                                 button in a bar at the top
+ *   ≥ 1024px wide, ≥ 640px tall   side by side: whole 16:9 slides, the next one showing
+ */
+
+.overlay {
+  /* Layout */
+  --edge: var(--space-16); /* around the slides and the bars */
+  --slide-gap: var(--space-32);
+  --slide-radius: var(--space-16);
+  --slide-width: min(720px, calc(100vw - 2 * var(--edge)));
+  --top-bar: var(--space-56);
+  --chapter-height: var(--space-32);
+  --chapters-pad: 6px; /* between the bar's edge and the chapters */
+  --bar-height: calc(var(--chapter-height) + 2 * var(--chapters-pad)); /* 44px */
+  --bottom-bar: calc(var(--bar-height) + 2 * var(--space-24)); /* the chapters, with room around */
+
+  /* Colour */
+  --soft: #e6f4fa; /* the light blue of an empty project screen (--shot-bg, Projects.module.css) */
+  --bar-text: rgb(3 4 94 / 0.72);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 90; /* over everything but the cursor (100) */
+  font-family: var(--font-sans);
+  color: var(--color-navy);
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .overlay {
+    --edge: var(--space-24);
+    --peek: var(--space-40); /* how much of the slides either side shows */
+    --slide-gap: var(--space-32);
+    --slide-radius: var(--space-24);
+    /* 16:9, as large as fits: across, with the gaps and the next slides' edges; down, with
+       the bar (44px), the slide's name (32px) and room around. In steps of 64px, so the
+       height (36px steps) is on the grid. */
+    --slide-fit: min(
+      calc(100vw - 2 * (var(--slide-gap) + var(--peek))),
+      calc((100vh - 188px) * 16 / 9)
+    );
+    --slide-width: var(--slide-fit);
+    --slide-height: calc(var(--slide-width) * 9 / 16);
+    /* Between the slide and the bar, and the same below the bar: a third of the height that's
+       left, less 16px. The rest is above the slide's name. */
+    --bar-gap: calc((100vh - var(--slide-height) - 32px - var(--bar-height)) / 3 - 16px);
+  }
+
+  @supports (width: round(down, 1px, 1px)) {
+    .overlay {
+      --slide-width: round(down, var(--slide-fit), 64px);
+      --bar-gap: round(
+        down,
+        calc((100vh - var(--slide-height) - 32px - var(--bar-height)) / 3 - 16px),
+        1px
+      );
+    }
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 640px) {
+  .overlay {
+    --peek: 10.5vw;
+    --slide-gap: var(--space-64);
+  }
+}
+
+/* E6 · Glass edges: frosted cyan along the top and bottom edges; the middle stays white. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    /* top band: #caf0f8 into #e6f4fa, clear by 120px */
+    linear-gradient(
+      to bottom,
+      rgb(202 240 248 / 0.75) 0,
+      rgb(230 244 250 / 0.4) 56px,
+      rgb(255 255 255 / 0) 120px
+    ),
+    /* bottom band, a little stronger: #90e0ef into #caf0f8, clear by 170px */
+    linear-gradient(
+      to top,
+      rgb(144 224 239 / 0.55) 0,
+      rgb(202 240 248 / 0.35) 72px,
+      rgb(255 255 255 / 0) 170px
+    ),
+    var(--color-white);
+}
+
+/* The rims: 1px cyan (#00b4d8) lines that fade out towards the sides. Side by side only. */
+.backdrop::before,
+.backdrop::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  display: none;
+  background: linear-gradient(
+    90deg,
+    rgb(0 180 216 / 0),
+    rgb(0 180 216 / var(--rim-alpha)) 30%,
+    rgb(0 180 216 / var(--rim-alpha)) 70%,
+    rgb(0 180 216 / 0)
+  );
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .backdrop::before,
+  .backdrop::after {
+    display: block;
+  }
+
+  /* 56px down from the top. */
+  .backdrop::before {
+    --rim-alpha: 0.45;
+    top: var(--top-bar);
+  }
+
+  /* 56px up from the bottom, but never nearer than 16px under the chapter bar
+     (on short screens --bar-gap shrinks) and never off the screen. */
+  .backdrop::after {
+    --rim-alpha: 0.5;
+    bottom: clamp(8px, calc(var(--bar-gap) - 16px), 56px);
+  }
+}
+
+/* ---------- Slides ---------- */
+
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: calc(var(--top-bar) + var(--space-8));
+  scrollbar-width: none;
+  outline: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--slide-gap);
+  padding: calc(var(--top-bar) + var(--space-8)) var(--edge) var(--bottom-bar);
+}
+
+/* A slide: its name, above its top left corner, then the slide itself. */
+.slide {
+  flex: none;
+  width: var(--slide-width);
+}
+
+.name {
+  margin: 0 0 var(--space-8);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--ink-muted);
+}
+
+.frame {
+  border-radius: var(--slide-radius);
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .scroller {
+    overflow: auto hidden;
+    overscroll-behavior: none; /* no swipe back a page at the row's start */
+    scroll-padding-top: 0;
+    -webkit-user-select: none;
+    user-select: none; /* the row is dragged */
+    cursor: grab; /* where the custom cursor (Cursor.jsx) isn't running */
+  }
+
+  .scroller:active {
+    cursor: grabbing;
+  }
+
+  /* The first and the last slide stop in the middle too. Down, the slides stand on the bar,
+     with the same gap between them as there is under it. */
+  .track {
+    flex-direction: row;
+    align-items: flex-end;
+    width: max-content;
+    height: 100%;
+    padding: 0 calc((100vw - var(--slide-width)) / 2);
+    padding-bottom: calc(2 * var(--bar-gap) + var(--bar-height));
+  }
+
+  .name {
+    margin-bottom: var(--space-8);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .frame {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Above the slides, below the bars; lets the pointer through. */
+.holder {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- Bars ---------- */
+
+/* Stacked: across the top, the title on the left and the close button on the right. */
+.title {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: var(--top-bar);
+  padding-inline: calc(var(--edge) + var(--space-8)) 72px;
+  background: rgb(255 255 255 / 0.88);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.bar {
+  position: absolute;
+  inset: auto 0 var(--space-24);
+  display: flex;
+  justify-content: center;
+  gap: var(--space-8);
+  padding-inline: var(--edge);
+  pointer-events: none;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+/* The bar and the close button: one soft, plain surface, its upper edge catching the light,
+   standing off the page as the projects' screens do (the same hairline and shadow). */
+.soft {
+  border-radius: 9999px;
+  background: var(--soft);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.9),
+    0 0 0 var(--tile-stroke) var(--tile-stroke-color),
+    var(--tile-shadow);
+}
+
+.chapters {
+  min-width: 0;
+}
+
+/* Wider than the screen, it scrolls sideways, inside the bar. */
+.list {
+  position: relative;
+  display: flex;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  padding: var(--chapters-pad);
+  border-radius: inherit;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+/* White, its lower edge tinted as glass is where the light leaves it. */
+.pill {
+  position: absolute;
+  left: 0;
+  top: var(--chapters-pad);
+  height: var(--chapter-height);
+  border-radius: var(--space-16);
+  background: var(--color-white);
+  box-shadow:
+    inset 0 -1px 0.5px rgb(255 255 255),
+    inset 0 -4px 4px -3px rgb(0 119 182 / 0.2),
+    0 0 0 var(--tile-stroke) var(--tile-stroke-color),
+    0 1px 1px rgb(3 4 94 / 0.08),
+    0 2px 4px -1px rgb(3 4 94 / 0.12);
+  transition:
+    transform 400ms var(--ease),
+    width 400ms var(--ease);
+}
+
+.chapter,
+.close {
+  border: 0;
+  margin: 0;
+  font: inherit;
+  color: var(--bar-text);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 200ms ease;
+}
+
+.chapter {
+  position: relative;
+  flex: none;
+  height: var(--chapter-height);
+  padding: 0 var(--space-16);
+  border-radius: var(--space-16);
+  background: none;
+  font-size: 12px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.chapter:hover,
+.chapter[aria-current],
+.close:hover {
+  color: var(--color-navy);
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--space-40);
+  height: var(--space-40);
+  padding: 0;
+}
+
+.cross {
+  width: 16px;
+  height: 16px;
+}
+
+.chapter:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+/* Inside the scrolling bar an outset ring would be cut off. */
+.chapter:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 1023.98px), (max-height: 639.98px) {
+  .close {
+    position: fixed;
+    top: var(--space-8);
+    right: var(--edge);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .bar {
+    bottom: var(--bar-gap);
+  }
+
+  .close {
+    width: var(--bar-height);
+    height: var(--bar-height);
+  }
+
+  .title {
+    position: absolute;
+    inset: auto;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
+}

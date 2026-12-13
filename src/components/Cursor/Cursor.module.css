@@ -73,6 +73,17 @@
   cursor: pointer !important;
 }
 
+/* data-cursor="drag": the system's open hand in place of the dot, and the closed one while the
+   button is held, whatever the drag passes over. */
+:global(html).active [data-cursor='drag'],
+:global(html).active [data-cursor='drag'] * {
+  cursor: grab !important;
+}
+
+:global(html).active:has([data-cursor='drag']:active) * {
+  cursor: grabbing !important;
+}
+
 /* Touch / coarse pointers: no custom cursor. */
 @media (hover: none), (pointer: coarse) {
   .cursor {

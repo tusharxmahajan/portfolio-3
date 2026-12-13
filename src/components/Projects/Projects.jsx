@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { caseStudyInUrl } from '../../case-studies/index.js'
 import ProjectDetails from './ProjectDetails.jsx'
 import { PROJECTS } from './projects.js'
 import ScreenCard from './ScreenCard.jsx'
@@ -16,10 +17,12 @@ const HEADING_ID = 'projects-heading'
  * right; on narrow screens they stack: title, screen, details.
  */
 export default function Projects({ ref }) {
-  // A link to #<slug> brings that project into view (no glide). Again on load, in case the
-  // browser's own jump to the anchor lands after this.
+  // A link to #<slug> brings that project into view (no glide), and so does one to its case
+  // study, for when that's closed. Again on load, in case the browser's own jump to the anchor
+  // lands after this.
   useEffect(() => {
-    const project = PROJECTS.find(({ slug }) => `#${slug}` === window.location.hash)
+    const wanted = caseStudyInUrl() ?? window.location.hash.slice(1)
+    const project = PROJECTS.find(({ slug }) => slug === wanted)
     if (!project) return
     const reveal = () =>
       document
@@ -32,7 +35,7 @@ export default function Projects({ ref }) {
   }, [])
 
   return (
-    <section ref={ref} className={styles.section} aria-labelledby={HEADING_ID}>
+    <section ref={ref} className={`${styles.tokens} ${styles.section}`} aria-labelledby={HEADING_ID}>
       {/* Not shown: names the section, and heads its projects, for screen readers. */}
       <h2 id={HEADING_ID} className={styles.srOnly}>
         Selected work

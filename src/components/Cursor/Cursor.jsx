@@ -36,8 +36,9 @@ const ENABLED = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion:
 
 // Elements that grow the ring by default. Override per element with data-cursor:
 //   "scale" (grow ring) · "pointer" (grow ring; the system's hand pointer in place of the dot)
-//   · "hand" (the hand pointer in place of the dot; the ring as it is) · "hide" (fade cursor
-//   out) · "default" (no change)
+//   · "hand" (the hand pointer in place of the dot; the ring as it is) · "drag" (the same, with
+//   the system's open hand, closed while dragging) · "hide" (fade cursor out)
+//   · "default" (no change)
 const INTERACTIVE = 'a[href], button, [role="button"], label, input, select, textarea, [data-cursor]'
 
 // "Close k of the gap per 60fps frame", independent of the actual frame rate.
@@ -58,10 +59,10 @@ function underlineLinkFor(target) {
   return link.textContent.trim() ? link : null
 }
 
-// Elements marked data-surface="dark" (e.g. a dark button on the white page) keep the
-// cursor white, whatever the background behind them.
-function isOnDarkSurface(target) {
-  return target instanceof Element && Boolean(target.closest('[data-surface="dark"]'))
+// Elements marked data-surface keep the cursor white ("dark", e.g. a dark button on the white
+// page) or navy ("light", e.g. the case study over the hero), whatever is behind them.
+function surfaceOf(target) {
+  return (target instanceof Element && target.closest('[data-surface]')?.dataset.surface) || null
 }
 
 // Underline geometry for a link, in viewport px: centre x/y and width.
@@ -96,7 +97,7 @@ export default function Cursor({ isLightAt }) {
       let started = false
       let mode = null
       let light = null
-      let onDarkSurface = false
+      let surface = null
 
       // Underline morph: m blends dot (0) → underline (1). When moving straight from one link
       // to another, the underline slides from a snapshot of where it was (p: 0 → 1).
@@ -146,7 +147,7 @@ export default function Cursor({ isLightAt }) {
         const grow = next === 'scale' || next === 'pointer'
         gsap.to(circle.current, { attr: { r: grow ? RING_R_HOVER : RING_R_IDLE }, ...STATE_TWEEN })
         gsap.to(root.current, { autoAlpha: next === 'hide' ? 0 : 1, ...STATE_TWEEN })
-        const hand = next === 'pointer' || next === 'hand'
+        const hand = next === 'pointer' || next === 'hand' || next === 'drag'
         gsap.to(dot.current, { autoAlpha: hand ? 0 : 1, ...DOT_SWAP })
       }
 
@@ -169,7 +170,7 @@ export default function Cursor({ isLightAt }) {
         if (!started) return
         setMode(modeFor(e.target))
         setUnderline(underlineLinkFor(e.target))
-        onDarkSurface = isOnDarkSurface(e.target)
+        surface = surfaceOf(e.target)
       }
 
       const tick = (_time, deltaMs) => {
@@ -202,7 +203,7 @@ export default function Cursor({ isLightAt }) {
         }
         ring.current.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`
 
-        const nextLight = !onDarkSurface && Boolean(isLightAt?.(x, y))
+        const nextLight = surface ? surface === 'light' : Boolean(isLightAt?.(x, y))
         if (nextLight !== light) {
           light = nextLight
           root.current.classList.toggle(styles.light, light)
@@ -224,7 +225,7 @@ export default function Cursor({ isLightAt }) {
   )
 
   return (
-    <div ref={root} className={styles.cursor} aria-hidden="true">
+    <div ref={root} className={styles.cursor} aria-hidden="true" data-cursor-root>
       <div ref={ring} className={styles.ring}>
         <svg width="80" height="80" viewBox="0 0 80 80" overflow="visible">
           <circle ref={circle} cx="40" cy="40" r={RING_R_IDLE} />

@@ -73,10 +73,13 @@ function BrowserChrome({ url = '' }) {
 /**
  * A project's screen in a browser frame — a picture only (the case study button is the way
  * in). Without its image file, the frame shows the project's name on the tint instead —
- * always the designs' shape, 1512 × 902.
+ * the designs' shape, 1512 × 902, unless the image says otherwise (image.width, image.height).
+ * Marked with the project's slug (data-screen) for its case study to open out of; with
+ * `onSlide`, it's the one on the first slide, which that screen travels to (data-spot).
  */
-export default function ScreenCard({ project, eager = false, className = '' }) {
-  const { caption, image, url } = project
+export default function ScreenCard({ project, eager = false, onSlide = false, className = '' }) {
+  const { slug, caption, image, url } = project
+  const { width = 1512, height = 902 } = image
   const { src, srcSet } = resolveImage(image.src)
   // A file that won't load: try once more without the @2x copy, then the placeholder.
   const [failures, setFailures] = useState(0)
@@ -85,9 +88,9 @@ export default function ScreenCard({ project, eager = false, className = '' }) {
 
   return (
     <div className={className}>
-      <div className={styles.frame}>
+      <div className={styles.frame} {...(onSlide ? { 'data-spot': true } : { 'data-screen': slug })}>
         <BrowserChrome url={url} />
-        <div className={styles.shot}>
+        <div className={styles.shot} style={{ aspectRatio: `${width} / ${height}` }}>
           {showImage ? (
             <img
               key={failures}
@@ -95,9 +98,10 @@ export default function ScreenCard({ project, eager = false, className = '' }) {
               src={src}
               srcSet={useSrcSet ? srcSet : undefined}
               sizes={useSrcSet ? SIZES : undefined}
-              width="1512"
-              height="902"
+              width={width}
+              height={height}
               alt={image.alt}
+              draggable={onSlide ? false : undefined}
               loading={eager ? undefined : 'lazy'}
               decoding={eager ? undefined : 'async'}
               onError={() => setFailures((n) => n + 1)}

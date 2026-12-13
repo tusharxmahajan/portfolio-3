@@ -1,0 +1,1815 @@
+/*
+ * Cleartrip Assured's slides, in the deck's own look and sizes. They're drawn on its
+ * 1920 × 1080 slide: --u is one of its pixels, so calc(64 * var(--u)) is 64px there, and the
+ * whole slide scales with its width (--slide-width, CaseStudy.module.css).
+ *
+ * Stacked (the last part of the file), a slide is as tall as it needs to be instead: --u is
+ * half a pixel for the spacing, the type has sizes of its own, and columns go under each other.
+ */
+
+/* ---------- Tokens ---------- */
+
+.slide {
+  --u: calc(var(--slide-width) / 1920);
+
+  --ink: #131a26;
+  --paper: #f5f3ee;
+  --sand: #eae6dc;
+  --line: #d6d1c6;
+  --text: #4a5161;
+  --muted-ink: #646b78;
+  --brand: #ff4f17;
+  --orange: #c43d10;
+  --orange-deep: #a8330c;
+  --orange-light: #ff7a4d; /* on dark */
+  --tint: #fde8df;
+  --surface: #fdfcfa;
+  --on-orange: #fff7f3;
+  --on-dark: #b8c1ce;
+  --dim-dark: #8e98a8;
+  --rule-dark: #333d4f;
+  --band: #1a1a1a;
+  --block: #e6e1d7; /* the simplified pages' blocks */
+  --block-light: #eeeae2;
+  --block-dark: #5a606b;
+
+
+  /* Type: the deck's five sizes */
+  --size-title: calc(64 * var(--u));
+  --lh-title: 1.1;
+  --ls-title: calc(-1.6 * var(--u));
+  --size-large: calc(40 * var(--u));
+  --lh-large: 1.3;
+  --ls-large: calc(-0.8 * var(--u));
+  --size-body: calc(28 * var(--u));
+  --lh-body: 1.4;
+  --size-small: calc(24 * var(--u));
+  --lh-small: 1.4;
+  --size-label: calc(24 * var(--u));
+  --lh-label: 1.2;
+  --ls-label: calc(1 * var(--u));
+
+  /* What the headings and the small text are set in; changed on dark slides. */
+  --c-title: var(--ink);
+  --c-text: var(--text);
+
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: calc(128 * var(--u));
+  background: var(--paper);
+  font-family: var(--font-sans);
+  letter-spacing: normal;
+  color: var(--ink);
+}
+
+.dark {
+  --c-title: var(--paper);
+  --c-text: var(--on-dark);
+  background: var(--ink);
+}
+
+.slide :is(h4, dl, dd, figure) {
+  margin: 0;
+}
+
+.slide img {
+  -webkit-user-drag: none;
+}
+
+/* ---------- Type ---------- */
+
+.label,
+.caption,
+.number,
+.anatomyName,
+.facts dt {
+  font-size: var(--size-label);
+  line-height: var(--lh-label);
+}
+
+.label {
+  margin-bottom: calc(12 * var(--u));
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.accent {
+  color: var(--orange);
+}
+
+.muted {
+  color: var(--muted-ink);
+}
+
+.accentOnDark {
+  color: var(--orange-light);
+}
+
+.dim {
+  color: var(--dim-dark);
+}
+
+.title {
+  font-size: var(--size-title);
+  font-weight: 500;
+  line-height: var(--lh-title);
+  letter-spacing: var(--ls-title);
+  color: var(--c-title);
+  text-wrap: pretty; /* no single word on the last line */
+}
+
+.slide h4 {
+  font-size: var(--size-body);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--c-title);
+}
+
+.lede {
+  font-size: var(--size-body);
+  line-height: 1.45;
+  color: var(--c-text);
+}
+
+.small {
+  font-size: var(--size-small);
+  line-height: 1.45;
+  color: var(--c-text);
+}
+
+.note {
+  font-size: var(--size-small);
+  line-height: var(--lh-small);
+  color: var(--muted-ink);
+}
+
+.statement,
+.quote,
+.insight,
+.closingLine {
+  font-size: var(--size-large);
+  font-weight: 500;
+  line-height: var(--lh-large);
+  letter-spacing: var(--ls-large);
+}
+
+.statement,
+.insight {
+  margin-top: calc(40 * var(--u));
+}
+
+:is(.statement, .insight) strong {
+  font-weight: inherit;
+  color: var(--orange);
+}
+
+.atBottom {
+  margin-top: auto;
+}
+
+/* ---------- Entrance ---------- */
+
+/* Blocks marked .rise come up one after another, the first time their slide is on screen
+   (data-seen on the slide, CaseStudy.jsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    opacity: 0;
+  }
+
+  [data-seen] .rise {
+    animation: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 100ms) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Pictures ---------- */
+
+/* A picture with things placed on it (at() in parts.jsx), --w × --h of the slide's pixels. */
+.stage {
+  position: relative;
+  flex: none;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+
+.placed {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+
+.shot {
+  border-radius: calc(12 * var(--u));
+  object-fit: contain;
+  box-shadow: 0 calc(18 * var(--u)) calc(48 * var(--u)) rgb(19 26 38 / 0.14);
+}
+
+.ring {
+  box-sizing: border-box;
+  border: max(1.5px, calc(4 * var(--u))) solid var(--brand);
+  border-radius: calc(var(--r, 0) * var(--u));
+  box-shadow: 0 0 0 calc(8 * var(--u)) rgb(255 79 23 / 0.2);
+}
+
+.mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border: max(1.5px, calc(3 * var(--u))) solid var(--color-white);
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 calc(5 * var(--u)) rgb(255 79 23 / 0.45);
+  font-size: calc(24 * var(--u));
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--paper);
+}
+
+.tag {
+  width: calc(var(--w) * var(--u));
+  height: auto;
+}
+
+.arrow {
+  flex: none;
+  align-self: center;
+  width: calc(var(--w) * var(--u));
+  height: calc(20 * var(--u));
+  color: var(--muted-ink);
+}
+
+.accentArrow {
+  color: var(--orange-light);
+}
+
+/* ---------- Cover ---------- */
+
+.cover {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(72 * var(--u));
+}
+
+.coverText {
+  flex: none;
+  width: calc(780 * var(--u));
+}
+
+.coverTitle {
+  font-size: calc(160 * var(--u));
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: calc(-5 * var(--u));
+  color: var(--paper);
+}
+
+.coverSub {
+  margin-top: calc(36 * var(--u));
+  font-size: var(--size-large);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--orange-light);
+}
+
+.coverDesc {
+  max-width: calc(700 * var(--u));
+  margin-top: calc(20 * var(--u));
+  font-size: var(--size-body);
+  line-height: 1.45;
+  color: var(--on-dark);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(12 * var(--u));
+  margin-top: calc(48 * var(--u));
+}
+
+.pills li {
+  padding: calc(8 * var(--u)) calc(20 * var(--u));
+  border: max(1px, calc(2 * var(--u))) solid #3a4456;
+  border-radius: calc(40 * var(--u));
+  font-size: var(--size-small);
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--paper);
+}
+
+.coverFigure {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The project's screen (ScreenCard.jsx), all of it as much smaller as it is here: 812px of the
+   slide across, 682px on the home page. */
+.slide .coverScreen {
+  --px: calc(812 / 682 * var(--u));
+  --frame-shadow: 0 calc(28 * var(--u)) calc(72 * var(--u)) rgb(0 0 0 / 0.45);
+}
+
+.caption {
+  margin-top: calc(20 * var(--u));
+  color: var(--dim-dark);
+}
+
+/* ---------- Snapshot ---------- */
+
+.snapshot {
+  flex: 1;
+  display: flex;
+  gap: calc(96 * var(--u));
+}
+
+.snapshotText {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(720 * var(--u));
+}
+
+/* A rule down the left, in orange. */
+.aside {
+  padding: calc(4 * var(--u)) 0 calc(4 * var(--u)) calc(32 * var(--u));
+  border-left: calc(6 * var(--u)) solid var(--orange);
+}
+
+.role {
+  font-size: var(--size-body);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.facts {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.facts > div {
+  display: flex;
+  gap: calc(32 * var(--u));
+  padding: calc(18 * var(--u)) 0;
+  border-top: max(1px, calc(2 * var(--u))) solid var(--line);
+}
+
+.facts > :last-child {
+  border-bottom: max(1px, calc(2 * var(--u))) solid var(--line);
+}
+
+.facts dt {
+  flex: none;
+  width: calc(220 * var(--u));
+  line-height: 1.5;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--muted-ink);
+}
+
+.facts dd {
+  flex: 1;
+  font-size: var(--size-body);
+  line-height: 1.3;
+}
+
+/* ---------- Ownership ---------- */
+
+.ownership {
+  flex: 1;
+  display: flex;
+  gap: calc(32 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+
+.established,
+.owned {
+  box-sizing: border-box;
+  padding: calc(40 * var(--u));
+  border-radius: calc(24 * var(--u));
+}
+
+.established {
+  flex: none;
+  width: calc(560 * var(--u));
+  background: var(--sand);
+  color: var(--text);
+}
+
+.owned {
+  flex: 1;
+  border: max(1px, calc(2 * var(--u))) solid var(--orange);
+  background: var(--surface);
+}
+
+.ownership ul {
+  margin-top: calc(8 * var(--u));
+  padding-left: calc(34 * var(--u));
+  list-style: disc;
+  font-size: var(--size-body);
+  line-height: var(--lh-body);
+}
+
+.ownership li + li {
+  margin-top: calc(12 * var(--u));
+}
+
+/* ---------- The inventory ---------- */
+
+.panels,
+.models {
+  display: flex;
+  gap: calc(32 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+
+.panelGeneral,
+.panelBusiness {
+  flex: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--u));
+  padding: calc(32 * var(--u));
+  border-radius: calc(24 * var(--u));
+}
+
+.panelGeneral,
+.modelGeneral {
+  background: var(--sand);
+}
+
+.panelBusiness {
+  border: max(1px, calc(2 * var(--u))) solid var(--orange);
+  background: var(--surface);
+}
+
+.hotels {
+  width: 100%;
+  max-width: calc(735 * var(--u));
+  height: auto;
+}
+
+/* ---------- The mental model ---------- */
+
+.modelGeneral,
+.modelBusiness {
+  flex: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: calc(32 * var(--u)) calc(40 * var(--u));
+  border-radius: calc(24 * var(--u));
+}
+
+.modelBusiness {
+  --c-text: var(--on-dark);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.quote {
+  margin-top: calc(4 * var(--u));
+  font-weight: 500;
+  letter-spacing: calc(-0.6 * var(--u));
+}
+
+.steps {
+  margin-top: calc(24 * var(--u));
+  padding-left: calc(40 * var(--u));
+  list-style: decimal;
+  font-size: var(--size-body);
+  line-height: 1.35;
+  color: var(--c-text);
+}
+
+.steps li + li {
+  margin-top: calc(4 * var(--u));
+}
+
+.insight {
+  margin-top: calc(32 * var(--u));
+  letter-spacing: calc(-1 * var(--u));
+}
+
+/* ---------- Boxes and arrows: the decision model, the teams ---------- */
+
+.flow {
+  display: flex;
+  align-items: stretch;
+}
+
+.decisions {
+  margin-top: calc(40 * var(--u));
+}
+
+/* A bracket over the two boxes it's about. */
+.groundwork {
+  width: calc(622 * var(--u));
+  margin: 0 0 calc(14 * var(--u)) calc(347 * var(--u));
+  padding-bottom: calc(8 * var(--u));
+  border-bottom: calc(3 * var(--u)) solid var(--ink);
+  font-size: var(--size-small);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.box,
+.boxHot,
+.boxAssured,
+.boxWide {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(6 * var(--u));
+  width: calc(275 * var(--u));
+  padding: calc(20 * var(--u)) calc(22 * var(--u));
+  border: max(1px, calc(2 * var(--u))) solid var(--line);
+  border-radius: calc(14 * var(--u));
+  background: var(--surface);
+  font-size: var(--size-body);
+  line-height: 1.25;
+}
+
+.flow .small {
+  line-height: 1.3;
+}
+
+.boxHot {
+  border-color: var(--ink);
+  background: var(--sand);
+}
+
+.boxAssured {
+  border-color: var(--orange);
+  background: var(--orange);
+  font-weight: 500;
+  color: var(--on-orange);
+}
+
+.boxWide {
+  width: calc(622 * var(--u));
+  border-color: var(--tint);
+  background: var(--tint);
+  font-weight: 500;
+  color: var(--orange-deep);
+}
+
+.boxWide .small {
+  font-weight: 400;
+}
+
+.assuredFlow {
+  margin-top: calc(40 * var(--u));
+}
+
+.decisions .note {
+  margin-top: calc(28 * var(--u));
+}
+
+/* ---------- The opportunity ---------- */
+
+.opportunity {
+  display: flex;
+  align-items: center;
+  gap: calc(40 * var(--u));
+  margin-top: calc(48 * var(--u));
+}
+
+.field {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: calc(560 * var(--u));
+}
+
+.field svg {
+  display: block;
+  width: calc(544 * var(--u));
+  max-width: 100%;
+  height: auto;
+  margin-top: calc(16 * var(--u));
+}
+
+.curating {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  width: calc(220 * var(--u));
+  font-size: var(--size-small);
+  line-height: 1.35;
+  text-align: center;
+  color: var(--on-dark);
+}
+
+.result {
+  --c-text: var(--text);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  padding: calc(36 * var(--u)) calc(40 * var(--u));
+  border-radius: calc(24 * var(--u));
+  background: var(--tint);
+}
+
+.resultName {
+  font-size: var(--size-large);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: var(--ls-large);
+  color: var(--orange-deep);
+}
+
+.resultLine {
+  font-size: var(--size-body);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.goals {
+  display: flex;
+  gap: calc(32 * var(--u));
+  margin-top: calc(56 * var(--u));
+}
+
+.goals li {
+  flex: 1;
+  padding-top: calc(16 * var(--u));
+  border-top: max(1px, calc(2 * var(--u))) solid var(--orange-light);
+  font-size: var(--size-small);
+  line-height: 1.4;
+  color: var(--on-dark);
+}
+
+/* ---------- The promise ---------- */
+
+.promise {
+  flex: 1;
+  display: flex;
+  gap: calc(56 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+
+.promises {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(556 * var(--u));
+}
+
+.promises li {
+  display: flex;
+  gap: calc(20 * var(--u));
+}
+
+.promises .small {
+  margin-top: calc(6 * var(--u));
+}
+
+.promiseIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--orange);
+}
+
+.promiseIcon svg {
+  width: 50%;
+  height: 50%;
+}
+
+.promiseCard {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(14 * var(--u));
+  width: calc(440 * var(--u));
+  padding: calc(48 * var(--u)) calc(40 * var(--u));
+  border-radius: calc(28 * var(--u));
+  background: var(--ink);
+}
+
+.promiseName {
+  font-size: var(--size-large);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: var(--ls-large);
+  color: var(--paper);
+}
+
+.promiseLine {
+  font-size: var(--size-body);
+  line-height: 1.3;
+  color: var(--orange-light);
+}
+
+.promiseCard hr {
+  width: 100%;
+  margin: calc(14 * var(--u)) 0;
+  border: 0;
+  border-top: max(1px, calc(2 * var(--u))) solid var(--rule-dark);
+}
+
+.promiseText {
+  font-size: var(--size-small);
+  line-height: 1.45;
+  color: var(--on-dark);
+}
+
+/* ---------- Strategy ---------- */
+
+.strategy,
+.screenAndPoints,
+.identity {
+  flex: 1;
+  display: flex;
+  gap: calc(64 * var(--u));
+  min-height: 0;
+  margin-top: calc(40 * var(--u));
+}
+
+.wireframe {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  width: calc(520 * var(--u));
+  height: calc(590 * var(--u));
+  padding: calc(20 * var(--u));
+  border: max(1px, calc(2 * var(--u))) solid var(--line);
+  border-radius: calc(20 * var(--u));
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.wireframe i {
+  display: block;
+  box-sizing: border-box;
+}
+
+.wfBar {
+  flex: none;
+  height: calc(52 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: var(--block);
+}
+
+.wfFilters {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+
+.wfFilters > i {
+  height: calc(36 * var(--u));
+  border-radius: calc(18 * var(--u));
+}
+
+.wfFilters .mark {
+  margin-left: auto;
+}
+
+.wfFilters .wfSearch {
+  width: calc(104 * var(--u));
+  border: max(1px, calc(2 * var(--u))) solid var(--line);
+  border-radius: calc(6 * var(--u));
+}
+
+.wfChip {
+  width: calc(var(--w) * var(--u));
+  background: var(--block);
+}
+
+.wfChipOn {
+  width: calc(96 * var(--u));
+  border: max(1px, calc(3 * var(--u))) solid var(--brand);
+  background: var(--color-white);
+}
+
+.wfBand {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  gap: calc(10 * var(--u));
+  height: calc(190 * var(--u));
+  padding: calc(16 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: var(--band);
+}
+
+.wfBandText {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  width: calc(118 * var(--u));
+}
+
+.wfBandText i {
+  width: calc(84 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: #4a4a4a;
+}
+
+.wfBandText i:nth-child(1) {
+  width: calc(72 * var(--u));
+  height: calc(16 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: var(--brand);
+}
+
+.wfBandText i:nth-child(2) {
+  width: calc(112 * var(--u));
+}
+
+.wfHotel {
+  flex: 1;
+  border-radius: calc(8 * var(--u));
+  background: var(--block-dark);
+}
+
+.wfGrid {
+  flex: none;
+  display: flex;
+  gap: calc(10 * var(--u));
+}
+
+.wfGrid > i {
+  flex: 1;
+  height: calc(150 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: var(--block-light);
+}
+
+.wireframe .wfOn {
+  display: grid;
+  place-items: center;
+  border: max(1px, calc(3 * var(--u))) solid var(--brand);
+  background: var(--tint);
+}
+
+.touchpoints {
+  flex: 1;
+}
+
+.touchpoints li {
+  display: flex;
+  gap: calc(28 * var(--u));
+  padding: calc(22 * var(--u)) 0;
+  border-top: max(1px, calc(2 * var(--u))) solid var(--line);
+}
+
+.touchpoints .small {
+  margin-top: calc(6 * var(--u));
+}
+
+/* ---------- The curated section ---------- */
+
+.points {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(32 * var(--u));
+}
+
+:is(.points, .threePoints, .sixPoints) .small,
+:is(.points, .threePoints, .touchpoints) .label + h4 {
+  margin-top: calc(6 * var(--u));
+}
+
+/* Columns, so the space under a label adds to what follows it. */
+.points li,
+.threePoints li,
+.touchpoints li > div {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Its lifecycle ---------- */
+
+.lifecycle {
+  display: flex;
+  gap: calc(41 * var(--u));
+  margin-top: calc(48 * var(--u));
+}
+
+.lifecycle > li {
+  flex: none;
+  width: calc(300 * var(--u));
+}
+
+.lfFrame {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  height: calc(200 * var(--u));
+  padding: calc(14 * var(--u));
+  border: max(1px, calc(2 * var(--u))) solid var(--line);
+  border-radius: calc(14 * var(--u));
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.lfFrame > * {
+  flex: none;
+}
+
+.lfBar {
+  height: calc(16 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: var(--block);
+}
+
+.lfChips {
+  width: calc(160 * var(--u));
+  height: calc(12 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: #ece8e0;
+}
+
+.lfRow {
+  height: calc(28 * var(--u));
+  border-radius: calc(6 * var(--u));
+  background: var(--block-light);
+}
+
+.lfSection,
+.lfGhost {
+  box-sizing: border-box;
+  height: calc(64 * var(--u));
+  border-radius: calc(8 * var(--u));
+}
+
+.lfSection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--u));
+  padding: calc(8 * var(--u));
+  background: var(--band);
+}
+
+.lfGhost {
+  border: max(1px, calc(2 * var(--u))) dashed var(--brand);
+}
+
+.lfRinged {
+  box-shadow:
+    0 0 0 max(1.5px, calc(4 * var(--u))) var(--brand),
+    0 0 0 calc(12 * var(--u)) rgb(255 79 23 / 0.18);
+}
+
+.lfFaded {
+  opacity: 0.35;
+}
+
+.lfSection i {
+  flex: 1;
+  box-sizing: border-box;
+  height: calc(46 * var(--u));
+  border-radius: calc(4 * var(--u));
+  background: var(--block-dark);
+}
+
+.lfSection i:first-child {
+  border: max(1px, calc(3 * var(--u))) solid var(--brand);
+}
+
+.lfClock {
+  width: calc(32 * var(--u));
+  height: calc(32 * var(--u));
+  color: var(--orange-light);
+}
+
+.lfText {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  margin-top: calc(20 * var(--u));
+}
+
+.number {
+  color: var(--orange);
+}
+
+.lifecycle + .note {
+  margin-top: calc(36 * var(--u));
+}
+
+/* ---------- The tag ---------- */
+
+.anatomy {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(860 * var(--u));
+  height: calc(590 * var(--u));
+  border: max(1px, calc(2 * var(--u))) solid var(--line);
+  border-radius: calc(24 * var(--u));
+  background: var(--surface);
+}
+
+.anatomyName {
+  position: absolute;
+  left: calc(40 * var(--u));
+  top: calc(36 * var(--u));
+  color: var(--muted-ink);
+}
+
+.anatomyTag {
+  position: absolute;
+  left: calc(60 * var(--u));
+  top: calc(180 * var(--u));
+}
+
+.leader {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: max(1px, calc(2 * var(--u)));
+  height: calc(var(--h) * var(--u));
+  background: var(--muted-ink);
+}
+
+.anatomyParts > div {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+
+.anatomyParts dt {
+  font-weight: 500;
+}
+
+.anatomyParts dd {
+  color: var(--muted-ink);
+}
+
+.anatomyParts .tag {
+  margin-top: calc(8 * var(--u));
+}
+
+.partRight {
+  text-align: right;
+}
+
+.identityText {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--u));
+}
+
+.identityRows > div {
+  display: flex;
+  gap: calc(24 * var(--u));
+  padding: calc(12 * var(--u)) 0;
+  border-top: max(1px, calc(2 * var(--u))) solid var(--line);
+}
+
+.identityRows dt {
+  flex: none;
+  width: calc(240 * var(--u));
+  font-size: var(--size-body);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.identityRows dd {
+  flex: 1;
+  font-size: var(--size-small);
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* ---------- The tag in the filter bar ---------- */
+
+.wide {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(40 * var(--u));
+}
+
+.filterBar {
+  box-sizing: border-box;
+  border-radius: calc(18 * var(--u));
+  background: var(--color-white);
+  box-shadow:
+    inset 0 0 0 max(1px, calc(2 * var(--u))) var(--line),
+    0 calc(18 * var(--u)) calc(48 * var(--u)) rgb(19 26 38 / 0.08);
+}
+
+.filterPoints {
+  display: flex;
+  gap: calc(64 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+
+.sixPoints {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(24 * var(--u)) calc(48 * var(--u));
+}
+
+.hotelFigure {
+  flex: none;
+  width: calc(440 * var(--u));
+}
+
+.hotelFigure img {
+  width: 100%;
+  height: auto;
+  border-radius: calc(14 * var(--u));
+}
+
+.hotelFigure figcaption {
+  margin-top: calc(12 * var(--u));
+}
+
+/* ---------- The callout ---------- */
+
+.threePoints {
+  display: flex;
+  gap: calc(56 * var(--u));
+  margin-top: calc(36 * var(--u));
+}
+
+.threePoints li {
+  flex: 1;
+}
+
+/* ---------- Together ---------- */
+
+.together {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(56 * var(--u));
+}
+
+.togetherText {
+  flex: 1;
+}
+
+.togetherText ol {
+  display: flex;
+  flex-direction: column;
+  gap: calc(24 * var(--u));
+  margin-top: calc(40 * var(--u));
+}
+
+.togetherText li {
+  display: flex;
+  gap: calc(24 * var(--u));
+}
+
+.togetherText .small {
+  margin-top: calc(6 * var(--u));
+}
+
+/* ---------- Collaboration ---------- */
+
+.collaboration {
+  margin-top: calc(40 * var(--u));
+}
+
+/* Brackets: over the teams the design was shaped with, under those it was built with. */
+.shaping,
+.building {
+  font-size: var(--size-small);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.shaping {
+  width: calc(936 * var(--u));
+  margin-bottom: calc(16 * var(--u));
+  padding-bottom: calc(8 * var(--u));
+  border-bottom: calc(3 * var(--u)) solid var(--ink);
+}
+
+.building {
+  width: calc(640 * var(--u));
+  margin: calc(16 * var(--u)) 0 0 calc(656 * var(--u));
+  padding-top: calc(8 * var(--u));
+  border-top: calc(3 * var(--u)) solid var(--orange);
+  color: var(--orange);
+}
+
+.team {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  width: calc(280 * var(--u));
+  padding: calc(22 * var(--u));
+  border: max(1px, calc(2 * var(--u))) solid var(--line);
+  border-radius: calc(16 * var(--u));
+  background: var(--surface);
+  font-size: var(--size-small);
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.teamFirst {
+  margin-right: calc(16 * var(--u));
+}
+
+.teamMe {
+  --c-title: var(--paper);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-dark);
+}
+
+.teamLive {
+  --c-title: var(--on-orange);
+  border-color: var(--orange);
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
+.practice {
+  display: flex;
+  gap: calc(32 * var(--u));
+  margin-top: calc(40 * var(--u));
+  padding-top: calc(20 * var(--u));
+  border-top: max(1px, calc(2 * var(--u))) solid var(--line);
+}
+
+.practice li {
+  flex: 1;
+  font-size: var(--size-small);
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* ---------- Impact ---------- */
+
+.impact {
+  display: flex;
+  margin-top: calc(96 * var(--u));
+}
+
+.impact > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  padding-right: calc(64 * var(--u));
+}
+
+.impact > div + div {
+  padding-right: 0;
+  padding-left: calc(64 * var(--u));
+  border-left: max(1px, calc(2 * var(--u))) solid var(--line);
+}
+
+.figure {
+  font-size: calc(160 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: calc(-3 * var(--u));
+  white-space: nowrap;
+}
+
+.impact h4 {
+  margin-top: calc(16 * var(--u));
+  font-size: var(--size-large);
+  line-height: 1.2;
+  letter-spacing: calc(-0.6 * var(--u));
+  color: var(--orange);
+}
+
+/* ---------- Reflection ---------- */
+
+.beats {
+  display: flex;
+  gap: calc(32 * var(--u));
+  margin-top: calc(64 * var(--u));
+}
+
+.beats li {
+  flex: 1;
+  padding-top: calc(20 * var(--u));
+  border-top: max(1px, calc(2 * var(--u))) solid var(--rule-dark);
+  font-size: var(--size-body);
+  line-height: var(--lh-body);
+  color: var(--on-dark);
+}
+
+.closingLine {
+  color: var(--orange-light);
+}
+
+/* ---------- Stacked ---------- */
+
+@media (max-width: 1023.98px), (max-height: 639.98px) {
+  .slide {
+    --u: 0.5px;
+
+    --size-title: 28px;
+    --lh-title: 32px;
+    --ls-title: -0.6px;
+    --size-large: 20px;
+    --lh-large: 28px;
+    --ls-large: -0.2px;
+    --size-body: 16px;
+    --lh-body: 24px;
+    --size-small: 14px;
+    --lh-small: 22px;
+    --size-label: 12px;
+    --lh-label: 16px;
+    --ls-label: 0.4px;
+
+    height: auto;
+    padding: 32px 24px;
+  }
+
+  .slide :is(h4, .lede, .role, .coverDesc, .steps, .facts dd, .resultLine, .promiseLine),
+  .identityRows dt,
+  .box,
+  .boxHot,
+  .boxAssured,
+  .boxWide {
+    line-height: 24px;
+  }
+
+  .slide :is(.small, .curating, .goals li, .promiseText, .anatomyParts > div, .team, .practice li),
+  .identityRows dd {
+    line-height: 22px;
+  }
+
+  .slide :is(.quote, .coverSub, .resultName, .promiseName, .impact h4) {
+    line-height: 28px;
+    letter-spacing: var(--ls-large);
+  }
+
+  .slide :is(.groundwork, .shaping, .building) {
+    width: auto;
+    margin: 0 0 12px;
+    line-height: 20px;
+  }
+
+  .label {
+    margin-bottom: 8px;
+  }
+
+  /* Columns go under each other. */
+  .slide
+    :is(
+      .cover,
+      .snapshot,
+      .ownership,
+      .panels,
+      .models,
+      .flow,
+      .opportunity,
+      .promise,
+      .strategy,
+      .screenAndPoints,
+      .identity,
+      .filterPoints,
+      .threePoints,
+      .together,
+      .impact,
+      .beats
+    ) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .slide
+    :is(
+      .coverText,
+      .snapshotText,
+      .established,
+      .box,
+      .boxHot,
+      .boxAssured,
+      .boxWide,
+      .field,
+      .curating,
+      .promises,
+      .promiseCard,
+      .team,
+      .hotelFigure
+    ) {
+    width: auto;
+  }
+
+  .slide :is(.ownership, .panels, .models, .promise, .strategy, .screenAndPoints, .identity) {
+    margin-top: 24px;
+  }
+
+  /* Pictures with things placed on them fit the width, or — the wide ones — scroll. */
+  .stage {
+    --u: calc(100cqw / var(--w));
+  }
+
+  .stage .mark {
+    width: 24px;
+    height: 24px;
+    margin-left: -4px;
+    box-shadow: 0 0 0 2px rgb(255 79 23 / 0.45);
+    font-size: 12px;
+  }
+
+  .stage .ring {
+    box-shadow: 0 0 0 3px rgb(255 79 23 / 0.2);
+  }
+
+  .wide {
+    justify-content: flex-start;
+    margin: 24px -24px 0;
+    padding: 0 24px 24px; /* below: room for its shadow */
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .wide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .wide .stage {
+    --u: calc(max(100cqw, 800px) / var(--w));
+  }
+
+  /* As far as the Assured card, the second, with the next one's edge showing. */
+  .wide .resultsRow {
+    --u: max(100cqw / var(--w), min((100cqw + 16px) / 780, 800px / var(--w)));
+  }
+
+  .arrow {
+    width: 24px;
+    height: 24px;
+    transform: rotate(90deg);
+  }
+
+  .accentArrow {
+    width: 48px;
+    height: 48px;
+  }
+
+  .cover {
+    gap: 32px;
+  }
+
+  .slide .coverScreen {
+    --px: 1px;
+  }
+
+  .coverTitle,
+  .figure {
+    font-size: 56px;
+    line-height: 56px;
+    letter-spacing: -2px;
+  }
+
+  .coverDesc {
+    max-width: none;
+  }
+
+  .pills li {
+    padding: 4px 12px;
+    line-height: 22px;
+  }
+
+  .caption {
+    margin-top: 12px;
+  }
+
+  .snapshotText {
+    gap: 24px;
+  }
+
+  .facts > div {
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 0;
+  }
+
+  .facts dt {
+    width: auto;
+    line-height: 16px;
+  }
+
+  .established,
+  .owned,
+  .panelGeneral,
+  .panelBusiness,
+  .modelGeneral,
+  .modelBusiness,
+  .result {
+    padding: 20px;
+  }
+
+  .ownership ul,
+  .steps {
+    padding-left: 20px;
+  }
+
+  .ownership li + li {
+    margin-top: 8px;
+  }
+
+  .hotels {
+    max-width: none;
+  }
+
+  /* The brackets can't span boxes that are under each other: a caption, with a swatch of the
+     boxes it's about. */
+  .groundwork {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+  }
+
+  .groundwork::before {
+    content: '';
+    flex: none;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--sand);
+  }
+
+  .box,
+  .boxHot,
+  .boxAssured,
+  .boxWide,
+  .team {
+    padding: 12px 16px;
+  }
+
+  .assuredFlow {
+    margin-top: 32px;
+  }
+
+  .opportunity {
+    gap: 24px;
+  }
+
+  .field svg {
+    width: 100%;
+  }
+
+  .goals,
+  .practice {
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .goals li {
+    padding-top: 12px;
+  }
+
+  .promise {
+    gap: 24px;
+  }
+
+  /* The promise itself first, then what's in it. */
+  .promiseCard {
+    order: -1;
+    padding: 24px 20px;
+  }
+
+  .promises {
+    gap: 24px;
+  }
+
+  .promises li {
+    gap: 12px;
+  }
+
+  .promiseIcon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .wireframe {
+    --u: calc(min(100cqw, 400px) / 520);
+    align-self: center;
+  }
+
+  .strategy {
+    gap: 24px;
+  }
+
+  .touchpoints li {
+    gap: 12px;
+    padding: 16px 0;
+  }
+
+  .touchpoints li:last-child {
+    padding-bottom: 0;
+  }
+
+  .points,
+  .threePoints {
+    gap: 24px;
+  }
+
+  .lifecycle {
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .lifecycle > li {
+    display: flex;
+    gap: 16px;
+    width: auto;
+  }
+
+  .lfFrame {
+    --u: calc(112px / 300);
+    flex: none;
+    align-self: flex-start;
+    width: 112px;
+  }
+
+  .lfText {
+    gap: 4px;
+    margin-top: 0;
+  }
+
+  .lifecycle + .note {
+    margin-top: 24px;
+  }
+
+  /* The tag, then its parts in a list instead of around it. */
+  .anatomy {
+    width: auto;
+    height: auto;
+    padding: 20px;
+  }
+
+  .anatomyName,
+  .anatomyTag,
+  .anatomyParts > div {
+    position: static;
+  }
+
+  .anatomyTag {
+    width: 100%;
+    max-width: 320px;
+    margin: 16px auto 24px;
+  }
+
+  .leader {
+    display: none;
+  }
+
+  .anatomyParts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .anatomyParts > div {
+    width: auto;
+    text-align: left;
+  }
+
+  .identityRows > div {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .identityRows dt {
+    width: auto;
+  }
+
+  .filterPoints {
+    gap: 24px;
+    margin-top: 8px;
+  }
+
+  .sixPoints {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px 24px;
+  }
+
+  .hotelFigure {
+    max-width: 440px;
+  }
+
+  .threePoints {
+    margin-top: 8px;
+  }
+
+  /* Its words first: the picture is of everything before it. */
+  .together {
+    gap: 24px;
+  }
+
+  .togetherText {
+    order: -1;
+  }
+
+  .togetherText ol {
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .togetherText li {
+    gap: 12px;
+  }
+
+  .shaping {
+    padding: 0 0 8px;
+  }
+
+  .slide .building {
+    margin: 12px 0 0;
+    padding: 8px 0 0;
+  }
+
+  .teamFirst {
+    margin: 0 0 8px;
+  }
+
+  .impact {
+    gap: 32px;
+    margin-top: 32px;
+  }
+
+  .impact > div,
+  .impact > div + div {
+    padding: 0;
+    border: 0;
+  }
+
+  .impact > div + div {
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+  }
+
+  .impact h4 {
+    margin-top: 0;
+  }
+
+  .beats {
+    gap: 16px;
+    margin-top: 32px;
+  }
+
+  .beats li {
+    padding-top: 16px;
+  }
+
+  .atBottom {
+    margin-top: 32px;
+  }
+}

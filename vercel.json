@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/work/cleartrip-assured", "destination": "/index.html" }]
+}

@@ -13,8 +13,10 @@
  * @property {string} caption       lowercase, on the screen's tint until its image is added
  * @property {string} description
  * @property {{ label: string, value: string }[]} meta  exactly 4, shown 2 × 2
- * @property {string} href          the case study
- * @property {{ src: string, alt: string }} image  file name in src/assets/projects/
+ * @property {string} href          the case study; opens over the page once there's one for the
+ *   slug in src/case-studies/index.js
+ * @property {{ src: string, alt: string, width?: number, height?: number }} image  file name
+ *   in src/assets/projects/, and its size if it isn't the designs' 1512 × 902
  * @property {string} [url]         in the screen's address bar, host then path; blank if none
  */
 
@@ -36,6 +38,26 @@ export const PROJECTS = [
     image: {
       src: 'procurement.png',
       alt: 'Dice home screen introducing Dice AI: quick actions, suggested questions and an Ask AI bar',
+    },
+  },
+  {
+    slug: 'cleartrip-assured',
+    title: 'Cleartrip Assured',
+    caption: 'cleartrip assured',
+    description:
+      'Fewer, pre-validated hotels for business travellers: a curated set of stays vetted for work trips, designed into hotel search and taken live.',
+    meta: [
+      { label: 'role', value: 'Product designer' },
+      { label: 'team', value: 'DICE × Cleartrip' },
+      { label: 'type', value: 'Partnership' },
+      { label: 'status', value: 'Taken live' },
+    ],
+    href: '/work/cleartrip-assured',
+    image: {
+      src: 'cleartrip-assured.webp',
+      alt: 'Hotel search for Delhi in the travel desk: an Assured filter among the filters, and a dark band of Assured hotels above the results',
+      width: 1600,
+      height: 887,
     },
   },
   {

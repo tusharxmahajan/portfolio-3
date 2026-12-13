@@ -14,8 +14,9 @@
 
 /* ---------- Tokens ---------- */
 
-/* Every design value, for the whole section (the parts' modules read them from here). */
-.section {
+/* Every design value, for the whole section (the parts' modules read them from here). On their
+   own, so that a copy of a project's screen can have them outside it too (CaseStudy.jsx). */
+.tokens {
   /* Colour */
   --navy: var(--color-navy); /* #03045e */
   --blue-700: var(--ink-hover); /* #023e8a */
@@ -81,29 +82,32 @@
   --button-radius: var(--space-12);
   --button-highlight: inset 0 2px 1px rgb(255 255 255 / 0.16);
 
-  /* Screen cards */
-  --frame-radius: var(--space-12);
+  /* Screen cards. The frame is drawn in --px, so that the same card can be drawn at another
+     size (the first slide of its case study). */
+  --px: 1px;
+  --frame-radius: calc(12 * var(--px));
   /* The site's raised tile (index.css), shared with the gallery's work. */
   --frame-stroke: var(--tile-stroke);
   --frame-shadow: var(--tile-shadow);
-  --bar-height: 28px;
-  --bar-pad: var(--space-12);
+  --bar-height: calc(28 * var(--px));
+  --bar-pad: calc(12 * var(--px));
   --bar-border: rgb(3 4 94 / 0.06);
-  --bar-dot: var(--space-8);
-  --bar-dot-gap: 6px;
+  --bar-dot: calc(8 * var(--px));
+  --bar-dot-gap: calc(6 * var(--px));
   --bar-dot-color: rgb(3 4 94 / 0.14);
   /* The browser toolbar under it: back, forward, reload, the address, the menu. */
   --toolbar-height: var(--bar-height); /* 28px, as the window bar */
-  --toolbar-gap: var(--space-8); /* between the icons */
-  --toolbar-icon: var(--space-12);
+  --toolbar-gap: calc(8 * var(--px)); /* between the icons */
+  --toolbar-icon: calc(12 * var(--px));
   --toolbar-icon-color: rgb(3 4 94 / 0.4);
   --toolbar-icon-off: rgb(3 4 94 / 0.16); /* forward: nowhere to go */
-  --address-height: var(--space-16);
-  --address-pad: var(--space-8);
+  --address-height: calc(16 * var(--px));
+  --address-pad: calc(8 * var(--px));
+  --address-gap: calc(4 * var(--px)); /* padlock → URL, and either side of the address */
   --address-bg: rgb(3 4 94 / 0.04);
-  --address-icon: var(--space-12);
-  --url-size: var(--type-label-size); /* 12px */
-  --url-lh: var(--space-16);
+  --address-icon: calc(12 * var(--px));
+  --url-size: calc(12 * var(--px));
+  --url-lh: calc(16 * var(--px));
   --url-host: rgb(3 4 94 / 0.68);
   --url-path: rgb(3 4 94 / 0.4);
 
@@ -113,14 +117,14 @@
 }
 
 @media (min-width: 640px) {
-  .section {
+  .tokens {
     --inset: var(--space-40);
     --content-max: 880px;
   }
 }
 
 @media (min-width: 900px) {
-  .section {
+  .tokens {
     --title-size: 22px;
     --description-size: 16px;
     --project-gap: var(--space-96);
@@ -128,14 +132,14 @@
 }
 
 @media (min-width: 1120px) {
-  .section {
+  .tokens {
     --inset: var(--space-72);
     --content-max: calc(1200px + 2 * var(--inset)); /* 1200px of content */
   }
 }
 
 @media (min-width: 1200px) {
-  .section {
+  .tokens {
     --title-size: 24px;
     --description-size: 17px;
     --project-gap: var(--space-112);

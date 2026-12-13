@@ -8,7 +8,12 @@ export default function ProjectDetails({ project, className = '' }) {
     <div className={`${styles.details} ${className}`}>
       <p className={styles.description}>{project.description}</p>
       <ProjectMeta items={project.meta} className={styles.meta} />
-      <CaseStudyButton href={project.href} title={project.title} className={styles.button} />
+      <CaseStudyButton
+        slug={project.slug}
+        href={project.href}
+        title={project.title}
+        className={styles.button}
+      />
     </div>
   )
 }

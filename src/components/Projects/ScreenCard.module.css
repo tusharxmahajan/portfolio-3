@@ -55,10 +55,10 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--address-gap);
   min-width: 0;
   height: var(--address-height);
-  margin-inline: var(--space-4);
+  margin-inline: var(--address-gap);
   padding: 0 var(--address-pad);
   border-radius: calc(var(--address-height) / 2);
   background: var(--address-bg);
@@ -84,10 +84,10 @@
   color: var(--url-host);
 }
 
-/* The designs' frame (1512 × 902), reserved before the image loads. */
+/* Its shape (ScreenCard.jsx: the designs' 1512 × 902, or the image's own) is reserved before
+   the image loads. */
 .shot {
   position: relative;
-  aspect-ratio: 1512 / 902;
   overflow: hidden;
   background: var(--shot-bg);
 }
