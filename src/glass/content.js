@@ -15,11 +15,13 @@ import photo from '../assets/tushar-mahajan.webp'
 const RESUME = 'https://drive.google.com/file/d/155wBiHG6luw6vYtf-omzOU-cB0NCHOEw/view'
 const EMAIL = 'mailto:tusharxmahajan@gmail.com'
 const LINKEDIN = 'https://www.linkedin.com/in/tusharxmahajan/'
+const INSTAGRAM = 'https://www.instagram.com/tusharxmahajan/'
+const TWITTER = 'https://x.com/tusharxmahajan'
 
 // Behind a picture until it loads.
 const SOFT_TINT = 'linear-gradient(160deg, #e3edf9 0%, #c9dbf1 100%)'
 
-export const PROFILE = { name: 'Tushar Mahajan', role: 'Product Designer', avatar: photo }
+export const PROFILE = { name: 'Tushar Mahajan', role: '@tusharxmahajan', avatar: photo }
 
 // `href`: a link out, in place of a section on the wall.
 export const NAV = [
@@ -34,6 +36,13 @@ export const SOCIALS = [
   { label: 'Email', href: EMAIL, icon: 'mail' },
   { label: 'LinkedIn', href: LINKEDIN, icon: 'linkedin' },
   { label: 'Resume', href: RESUME, icon: 'readcv' },
+]
+
+// The sidebar's pills, above the place: one icon each.
+export const PROFILES = [
+  { label: 'LinkedIn', href: LINKEDIN, icon: 'linkedin' },
+  { label: 'Instagram', href: INSTAGRAM, icon: 'instagram' },
+  { label: 'Twitter', href: TWITTER, icon: 'x' },
 ]
 
 // Where I am, and its time zone: the sidebar shows the place and the time there.

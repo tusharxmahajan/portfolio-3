@@ -73,7 +73,8 @@ const SOCIAL = {
   linkedin: (
     <g>
       <rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" />
-      <g style={{ fill: 'var(--ground, #f3f6fb)' }}>
+      {/* "in" spans x 6.8–18.7: moved left 0.75 to sit in the square's middle */}
+      <g style={{ fill: 'var(--ground, #f3f6fb)' }} transform="translate(-0.75 0)">
         <circle cx="8.2" cy="8.1" r="1.4" />
         <rect x="7" y="10.2" width="2.4" height="7" />
         <path d="M11.4 10.2h2.3v1c.45-.75 1.3-1.2 2.4-1.2 1.9 0 2.6 1.2 2.6 3.1v4.1h-2.4v-3.6c0-.95-.25-1.6-1.1-1.6-.9 0-1.4.65-1.4 1.6v3.6h-2.4z" />

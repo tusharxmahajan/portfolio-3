@@ -3,16 +3,16 @@ import { caseStudyPath, hasCaseStudy, loadCaseStudy } from '../case-studies/inde
 import { OpenCaseStudy } from '../components/CaseStudy/useCaseStudy.js'
 import Ticker from '../components/Ticker/Ticker.jsx'
 import { useSmoothScroll } from '../hooks/useSmoothScroll.js'
-import { FOOTER, GALLERY, HERO, LOCATION, NAV, PROFILE, WORDS, WORK } from './content.js'
+import { FOOTER, GALLERY, HERO, LOCATION, NAV, PROFILE, PROFILES, WORDS, WORK } from './content.js'
 import styles from './GlassPortfolio.module.css'
-import { ArrowCircle, NavIcon } from './icons.jsx'
+import { ArrowCircle, NavIcon, SocialIcon } from './icons.jsx'
 import { useReveal } from './useReveal.js'
 import { EMPTY_TILES, HEAD_HEIGHT, ROW, SPOTS, WALL_HEIGHT, place } from './wall.js'
 
 /*
  * A private study, in the glass-tiles look, of ayaneshu.com's home page layout, with Tushar's
  * content (content.js). On the left, the sidebar, light. On the right, a panel whose gradient
- * stays still while a wall of frosted tiles scrolls over it; the sections sit in the tiles, empty
+ * stays still while a wall of glass tiles scrolls over it; the sections sit in the tiles, empty
  * glass around them.
  *
  * The home page (/, from the root index.html); the portfolio it replaced is at /classic/.
@@ -73,6 +73,21 @@ function useNow() {
   return now
 }
 
+// Me elsewhere: a raised white pill for each (as /classic's), its icon only.
+function Profiles() {
+  return (
+    <ul className={styles.pills}>
+      {PROFILES.map(({ label, href, icon }) => (
+        <li key={icon}>
+          <a className={styles.pill} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`}>
+            <SocialIcon name={icon} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 // The place, and under it the time there.
 function Place() {
   const now = useNow()
@@ -116,6 +131,7 @@ function Sidebar({ current, onPick }) {
       </nav>
 
       <div className={styles.spacer} />
+      <Profiles />
       <Place />
     </aside>
   )
