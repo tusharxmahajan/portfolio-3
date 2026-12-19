@@ -41,13 +41,13 @@
   --font-sans: 'Google Sans Flex', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Type scale — size / line-height / tracking */
-  --type-display-size: 56px;
-  --type-display-lh: 64px;
+  --type-display-size: 48px;
+  --type-display-lh: 56px;
   --type-display-tracking: -1px;
 
-  --type-tagline-size: 40px;
-  --type-tagline-lh: 48px;
-  --type-tagline-tracking: -2px;
+  --type-tagline-size: 32px;
+  --type-tagline-lh: 40px;
+  --type-tagline-tracking: 0;
 
   --type-label-size: 12px;
   --type-label-lh: 24px;
@@ -77,6 +77,15 @@
     0 8px 8px -4px rgb(3 4 94 / 0.06),
     0 16px 16px -8px rgb(3 4 94 / 0.06),
     0 32px 32px -16px rgb(3 4 94 / 0.06);
+  /* A raised white pill (the case study's current chapter, the projects' facts): its lower
+     edge tinted as glass is where the light leaves it, the tiles' hairline ring, and a tight
+     shadow close under it. */
+  --pill-shadow:
+    inset 0 -1px 0.5px rgb(255 255 255),
+    inset 0 -4px 4px -3px rgb(0 119 182 / 0.2),
+    0 0 0 var(--tile-stroke) var(--tile-stroke-color),
+    0 1px 1px rgb(3 4 94 / 0.08),
+    0 2px 4px -1px rgb(3 4 94 / 0.12);
 
   font-family: var(--font-sans);
   font-weight: 400;

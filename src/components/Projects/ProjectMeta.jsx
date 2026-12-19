@@ -1,15 +1,17 @@
 import styles from './ProjectMeta.module.css'
 
-/** A project's four facts, 2 × 2, each label above its value. */
+/**
+ * A project's facts — their values only — in a row, each a raised white pill, as the case
+ * study's current chapter (--pill-shadow).
+ */
 export default function ProjectMeta({ items, className = '' }) {
   return (
-    <dl className={`${styles.meta} ${className}`}>
+    <ul className={`${styles.meta} ${className}`}>
       {items.map(({ label, value }) => (
-        <div key={label}>
-          <dt className={styles.label}>{label}</dt>
-          <dd className={styles.value}>{value}</dd>
-        </div>
+        <li key={label} className={styles.pill}>
+          {value}
+        </li>
       ))}
-    </dl>
+    </ul>
   )
 }

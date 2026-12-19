@@ -1,0 +1,87 @@
+/*
+ * The glass page's words, links and pictures (GlassPortfolio.jsx): Tushar's, in the layout of
+ * the private study. Read from the portfolio's own content where it lives — the projects, the
+ * testimonials, the client logos — so a change there shows here too; the rest is
+ * the portfolio's words, copied (the hero's links, the About story, the footer). Values in
+ * [brackets] are the portfolio's own placeholders, shown as they are.
+ */
+import { TESTIMONIALS } from '../components/About/testimonials.js'
+import { LOGOS } from '../components/Hero/logos.js'
+import { resolveImage } from '../components/Projects/images.js'
+import { PROJECTS } from '../components/Projects/projects.js'
+import photo from '../assets/tushar-mahajan.webp'
+
+// As in the hero (Hero.jsx: LINKS).
+const RESUME = 'https://drive.google.com/file/d/155wBiHG6luw6vYtf-omzOU-cB0NCHOEw/view'
+const EMAIL = 'mailto:tusharxmahajan@gmail.com'
+const LINKEDIN = 'https://www.linkedin.com/in/tusharxmahajan/'
+
+// Behind a picture until it loads.
+const SOFT_TINT = 'linear-gradient(160deg, #e3edf9 0%, #c9dbf1 100%)'
+
+export const PROFILE = { name: 'Tushar Mahajan', role: 'Product Designer', avatar: photo }
+
+// `href`: a link out, in place of a section on the wall.
+export const NAV = [
+  { id: 'home', label: 'Home', icon: 'house' },
+  { id: 'work', label: 'Work', icon: 'briefcase' },
+  { id: 'gallery', label: 'Personal projects', icon: 'squares' },
+  { id: 'words', label: 'What they say', icon: 'quotes' },
+  { id: 'resume', label: 'Resume', icon: 'file', href: RESUME },
+]
+
+export const SOCIALS = [
+  { label: 'Email', href: EMAIL, icon: 'mail' },
+  { label: 'LinkedIn', href: LINKEDIN, icon: 'linkedin' },
+  { label: 'Resume', href: RESUME, icon: 'readcv' },
+]
+
+// Where I am, and its time zone: the sidebar shows the place and the time there.
+export const LOCATION = { place: 'Pune, MH', timeZone: 'Asia/Kolkata', zone: 'IST' }
+
+// The bio: the statement (About), then where I've worked and on what (the hero's text).
+export const HERO = {
+  title: 'I design for humans & for machines',
+  bio: 'Product designer with a broader understanding of product management, frontend engineering & AI. 4 years across enterprise spends, finances & operations: B2B SaaS, heavy data and complex workflows.',
+  companiesLabel: 'work shipped for',
+  logos: LOGOS, // all of them, in the portfolio's order
+}
+
+// The first three projects with a desktop screen, each on its screenshot.
+export const WORK = {
+  id: 'work',
+  title: 'Work', // no heading on the wall (wall.js: head: false); the section's name for screen readers
+  cards: PROJECTS.filter((project) => project.image)
+    .slice(0, 3)
+    .map((project) => ({
+      id: project.slug,
+      title: project.title,
+      picture: project.caption,
+      src: resolveImage(project.image.src).src,
+      alt: project.image.alt,
+      tint: SOFT_TINT,
+      ink: 'dark',
+    })),
+}
+
+// Personal projects: for now one card, for what's still to come, its words on the hero's blue
+// (`soon`); empty glass beside it (wall.js).
+export const GALLERY = {
+  id: 'gallery',
+  icon: 'squares',
+  title: 'Personal projects',
+  text: 'Smaller pieces: spend cards, approval flows and mobile screens',
+  cards: [{ id: 'coming-soon', title: 'Coming soon…', soon: true }],
+}
+
+// Four, as the portfolio's: on the wall, the first two wide (wall.js, SPOTS.creative).
+export const WORDS = {
+  id: 'words',
+  title: 'What they say', // the section's name to a screen reader; there is no heading row
+  cards: TESTIMONIALS.map((person) => ({ id: person.name, ...person })),
+}
+
+// The wall's last bar: each item its words, then any part of it to stand out
+export const FOOTER = [
+  ['more things coming soon...']
+]

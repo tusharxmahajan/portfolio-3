@@ -1,22 +1,18 @@
+/* One line; where they can't all fit (a narrow column), the rest go on to the next. */
 .meta {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--meta-gap);
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pill-gap);
 }
 
-.label {
-  font-family: var(--font-sans);
-  font-size: var(--meta-label-size);
-  line-height: var(--meta-label-lh);
-  letter-spacing: var(--label-tracking);
-  color: var(--text-label);
-}
-
-.value {
-  margin: 0;
+.pill {
+  padding: calc((var(--pill-height) - var(--meta-value-lh)) / 2) var(--pill-pad-x); /* 6px round the 16px line */
+  border-radius: calc(var(--pill-height) / 2);
+  background: var(--color-white);
+  box-shadow: var(--pill-shadow), var(--pill-glow); /* the glow under the white line */
   font-family: var(--font-sans);
   font-size: var(--meta-value-size);
   line-height: var(--meta-value-lh);
+  white-space: nowrap;
   color: var(--navy);
 }

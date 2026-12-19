@@ -9,10 +9,13 @@ const urls = Object.fromEntries(
   Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1), url]),
 )
 
-// Export widths: the designs' 1512 × 902 frame — already over twice the desktop column's
-// 682px — and twice that.
+// Export widths: the designs' 1512 × 902 frame — over twice a column of the grid on a 1440px
+// screen (588px) — and twice that.
 const WIDTH_1X = 1512
 const WIDTH_2X = 3024
+
+/** A screenshot's size: its own if given (image.width, image.height), else the designs' frame. */
+export const sizeOf = ({ width = WIDTH_1X, height = 902 }) => ({ width, height })
 
 /** A screenshot's URL, and a srcset when its @2x copy is there too. */
 export function resolveImage(name) {

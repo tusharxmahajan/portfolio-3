@@ -59,7 +59,7 @@ export function useCaseStudy() {
   )
 
   // Opened from the page: one step back. Loaded directly: there's no page to go back to, so
-  // the address becomes the home page's.
+  // the address becomes the home page's (a case study's address loads the home page).
   const close = useCallback(() => {
     if (window.history.state?.caseStudy) {
       window.history.back()

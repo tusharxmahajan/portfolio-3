@@ -49,7 +49,7 @@ function reveal(row, pill) {
   const start = r.left + parseFloat(style.paddingLeft)
   const end = r.right - parseFloat(style.paddingRight)
   const by = p.left < start ? p.left - start : p.right > end ? Math.min(p.right - end, p.left - start) : 0
-  if (by) row.scrollBy({ left: by, behavior: matchMedia(REDUCED_MOTION).matches ? 'auto' : 'smooth' })
+  if (by) row.scrollBy({ left: by })
 }
 
 /**
@@ -71,7 +71,7 @@ function reveal(row, pill) {
  * as tall as the longest and the faces stay put when the quote changes. Where the row runs
  * past the screen (phones), the chosen pill, once open, is scrolled fully into view.
  */
-export default function Testimonials() {
+export default function Testimonials({ centred = false }) {
   const [active, setActive] = useState(0)
   const [announce, setAnnounce] = useState(false) // the last change was chosen
   const [hovered, setHovered] = useState(false)
@@ -113,7 +113,7 @@ export default function Testimonials() {
   return (
     <div
       ref={rootRef}
-      className={styles.testimonials}
+      className={`${styles.testimonials} ${centred ? styles.centred : ''}`}
       data-paused={paused || undefined}
       aria-roledescription="carousel"
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}

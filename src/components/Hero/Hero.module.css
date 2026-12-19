@@ -34,13 +34,15 @@
 }
 
 /* How far the first screen sits above its natural place: the content (.band) by
-   --content-lift, the gradient's bottom curve (.backdrop) by --gradient-lift, 40px more —
-   and with the curve, the horizon, the logos and the rest of the page. */
+   --content-lift, the gradient's bottom curve (.backdrop) by --gradient-lift — and with the
+   curve, the horizon, the logos and the rest of the page. (With the text around the headline
+   shown, SHOW_META in Hero.jsx, the gradient's was 72px, to clear it.) */
 .hero,
 .backdrop,
-.horizon {
+.horizon,
+.clients {
   --content-lift: var(--space-32);
-  --gradient-lift: calc(var(--space-24) + var(--space-48)); /* 72px */
+  --gradient-lift: calc(var(--space-112) - var(--space-12)); /* 100px */
 }
 
 .hero {
@@ -80,7 +82,7 @@
 
 /* The gradient — a perfect circle — and its box (.backdrop, and .horizon over it), which runs
    from the page's top edge down to the gradient's bottom curve: the hero's height less
-   --gradient-lift (72px). The horizon, the logos and the rest of the page follow it.
+   --gradient-lift. The horizon, the logos and the rest of the page follow it.
    The circle's bottom sits on the box's bottom edge; its radius, --glow-r, is set by Hero.jsx
    (from gradient.js, which shares all of this geometry): 1.25 × the screen's width, or the
    box's height if that's more — so its centre is above the screen, or on its top edge.
@@ -90,13 +92,17 @@
    above the screen the centre is.)
    --glow (0 → 1) scales all of it — radius, centre and stops — about the middle of the
    box's top edge: animated by useHeroIntro, it emerges there, its centre rising as it grows,
-   a part of the same circle all the way. */
+   a part of the same circle all the way.
+   The bulge in the middle of the bottom edge is drawn over both, and below them (.bulge); it
+   repeats these colours, so change them in gradient.js too. */
 .backdrop,
-.horizon {
+.horizon,
+.below {
   --glow-h: calc(var(--hero-h, 100svh) - var(--gradient-lift));
   --glow-radius: calc(var(--glow, 1) * var(--glow-r, 125vw));
   --glow-span: calc(var(--glow, 1) * var(--glow-h)); /* top edge → rim */
   --glow-circle: circle var(--glow-radius) at 50% calc(var(--glow-span) - var(--glow-radius));
+  overflow: clip; /* (the bulge, .bulge: each shows its own part of it) */
 }
 
 .backdrop {
@@ -139,7 +145,14 @@
   z-index: 2;
   height: var(--glow-h);
   margin-top: calc(-1 * var(--glow-h));
+  pointer-events: none;
+}
+
+.horizonFill {
+  position: absolute;
+  inset: 0;
   clip-path: url(#horizon-hit);
+  pointer-events: auto;
   background: radial-gradient(
     var(--glow-circle),
     rgb(0 146 197 / 0) calc(var(--glow-radius) - 0.14 * var(--glow-span)),
@@ -161,6 +174,35 @@
 
 .horizon svg {
   position: absolute;
+}
+
+/* The round bulge in the middle of the gradient's bottom edge: drawn, and sized, by drawBulge
+   (gradient.js). It comes out --bulge-r (set by Hero.jsx) below the box; the box clips it there,
+   and .below, following straight on, shows the rest. In the intro it grows with the gradient,
+   about the same point: the middle of the box's top edge. */
+.bulge {
+  position: absolute;
+  bottom: calc(-1 * var(--bulge-r));
+  left: 50%;
+  translate: -50% 0;
+  transform: scale(var(--glow, 1));
+  transform-origin: 50% calc(100% - var(--bulge-r) - var(--glow-h));
+  pointer-events: none;
+}
+
+/* On the logos' white band, under the logos. */
+.below {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--bulge-r);
+  pointer-events: none;
+}
+
+.below .bulge {
+  bottom: 0;
 }
 
 /* The horizon fades in as you scroll: transparent at the top of the page, fully opaque once
@@ -202,7 +244,7 @@
   flex-direction: column;
   align-items: center;
   margin-bottom: var(--space-16);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .headline {
@@ -217,9 +259,10 @@
   font-family: var(--font-sans);
   font-size: 24px;
   line-height: 32px;
-  letter-spacing: 0.05em; /* opened up: 2px at the 40px desktop size */
+  letter-spacing: var(--type-tagline-tracking);
   color: transparent;
-  background-image: linear-gradient(to top, rgb(255 255 255 / 0) 0%, rgb(255 255 255) 169.79%);
+  /* Its strength is the last alpha here, not `opacity`, which the intro animates to 1. */
+  background-image: linear-gradient(to top, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / 0.7) 169.79%);
   -webkit-background-clip: text;
   background-clip: text;
 }
@@ -467,12 +510,13 @@
 /* The logos travel along the curve (Hero.jsx), rising towards the screen edges by up to
    about a sixth of the hero's height, tilted. The ticker clips to its box (and its edge
    fade), so the box reaches up over the gradient's white corners, without taking space or
-   clicks; the row runs along the box's bottom edge. */
+   clicks; the row runs along the box's bottom edge, with the same kind of room below it for
+   the dip it makes under the gradient's bulge (up to --bulge-r). */
 .logos {
   --curve-room: calc(0.24 * var(--hero-h, 100svh));
   --ticker-gap: var(--space-72);
-  padding-top: var(--curve-room);
-  margin-top: calc(-1 * var(--curve-room));
+  padding-block: var(--curve-room) var(--bulge-r);
+  margin-block: calc(-1 * var(--curve-room)) calc(-1 * var(--bulge-r));
   pointer-events: none;
   /* Soft, so the logos sit back behind the content. (On the row, not the logos: the intro
      fades each logo in to full strength, and that stays relative to this.) */
@@ -514,8 +558,9 @@
   mask: var(--logo) center / contain no-repeat;
 }
 
-/* Reduced motion: the logos sit still, wrapped and centred. */
+/* Reduced motion: the logos sit still, wrapped and centred, clear of the bulge. */
 .logos:not([data-running]) {
+  margin-block: calc(-1 * var(--curve-room) + var(--bulge-r)) calc(-1 * var(--bulge-r));
   padding-inline: var(--space-24);
   -webkit-mask-image: none;
   mask-image: none;
@@ -525,6 +570,16 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-16) var(--space-32);
+}
+
+/* The arrow down (ScrollCue), in the middle of the first screen, its point 16px off the bottom edge:
+   the band ends --gradient-lift, less --hero-extra, short of there. Over the space before the
+   next section's content, without taking any. */
+.cue {
+  position: absolute;
+  bottom: calc(var(--hero-extra) - var(--gradient-lift) + var(--space-16));
+  left: 50%;
+  translate: -50% 0;
 }
 
 /* ---------- ≥ 384px ---------- */
@@ -549,6 +604,13 @@
 /* ---------- Tablet ≥ 640px ---------- */
 
 @media (min-width: 640px) {
+  .hero,
+  .backdrop,
+  .horizon,
+  .clients {
+    --gradient-lift: calc(var(--space-128) - var(--space-12)); /* 116px */
+  }
+
   .hero {
     padding: var(--space-128) 0 var(--space-160);
   }
@@ -582,8 +644,8 @@
   }
 
   .dotted {
-    --dot-x: 5.77px; /* 56px headline */
-    --dot-y: 16.75px;
+    --dot-x: 5.34px; /* 48px headline (halfway between 40 and 56: check it if the dot's back) */
+    --dot-y: 14.52px;
   }
 
   .meta {
@@ -624,6 +686,8 @@
 
 @media (min-width: 1120px) {
   .hero {
+    /* At least 496px: however short the screen, the headline clears the top row by 24px. */
+    min-height: max(496px, 100svh - var(--clients-h) + var(--hero-extra));
     padding: var(--space-96) 0;
   }
 
@@ -643,8 +707,8 @@
 
   .title {
     grid-area: 2 / 2;
-    /* 112px headline block sits on the 56px line row, centred (on the lines' fork). */
-    margin: calc((var(--space-56) - var(--space-112)) / 2) 0;
+    /* 96px headline block sits on the 56px line row, centred (on the lines' fork). */
+    margin: calc((var(--space-56) - var(--space-96)) / 2) 0;
   }
 
   /* 80px in from the band's edges (120px from the screen's, at the band's 40px padding),

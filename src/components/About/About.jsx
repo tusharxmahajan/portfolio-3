@@ -11,6 +11,14 @@ import styles from './About.module.css'
 const HEADING_ID = 'about-heading'
 const TESTIMONIALS_ID = 'about-testimonials'
 
+// The story's two paragraphs. Hidden for now, the rest centred in one column; true brings them
+// back, beside the testimonials.
+const SHOW_STORY = false
+
+// The testimonials and the line under them, "Apart from designing…". Hidden for now too, which
+// leaves the statement on its own.
+const SHOW_SIDE = false
+
 const STORY = [
   'I have a strong portfolio of work spanning 4 YoE in B2B, enterprise SaaS, where I have worked on complex data heavy workflows, ecosystems & interfaces, in high stakes finance environments',
   'While in my practice over the past few years, I’ve learnt to take problems from discovery-research through implementation, with AI as my companion. The positive impact on real humans, through my work, is what drives me to wake up every day, charged!',
@@ -34,64 +42,74 @@ const ASIDE = 'Apart from designing, I am addicted to art‑tech‑words‑peopl
  * people I've worked with say (the chosen one's quote over their faces, in pills:
  * Testimonials), and under it the story's last line, "Apart from designing…", in one column.
  * From 900px, side by side: the story on the left; the testimonials and the last line on the
- * right.
+ * right. (While the story is hidden, SHOW_STORY, the rest stays in one column, centred.)
  */
 export default function About() {
   return (
-    <section id="about" className={styles.section} aria-labelledby={HEADING_ID}>
+    <section
+      id="about"
+      className={`${styles.section} ${SHOW_STORY || SHOW_SIDE ? '' : styles.statementOnly}`}
+      aria-labelledby={HEADING_ID}
+    >
       {/* Not shown: names the section for screen readers (the statement is its title). */}
       <h2 id={HEADING_ID} className={styles.srOnly}>
         About me
       </h2>
       <StatementTitle />
 
-      <div className={styles.inner}>
-        <div className={styles.body}>
-          <div className={styles.story}>
-            {STORY.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-
-          <div className={styles.side}>
-            <section aria-labelledby={TESTIMONIALS_ID}>
-              {/* Not shown: names the testimonials for screen readers. */}
-              <h3 id={TESTIMONIALS_ID} className={styles.srOnly}>
-                Kind words from people I’ve worked with
-              </h3>
-              <Testimonials />
-            </section>
-
-            <p className={styles.story}>{ASIDE}</p>
-
-            {/* Personas: switched off for now.
-            <div>
-              <h3 className={styles.label}>
-                I’ve extensively worked around these personas,
-                <br />
-                where I’ve solved business problems for trust, resilience & familiarity
-              </h3>
-              <ul className={styles.personas}>
-                {PERSONAS.map(({ label, art }) => (
-                  <li key={label}>
-                    <img
-                      className={styles.personaArt}
-                      src={art}
-                      alt=""
-                      width="64"
-                      height="64"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    <span>{label}</span>
-                  </li>
+      {(SHOW_STORY || SHOW_SIDE) && (
+        <div className={styles.inner}>
+          <div className={`${styles.body} ${SHOW_STORY && SHOW_SIDE ? styles.beside : ''}`}>
+            {SHOW_STORY && (
+              <div className={styles.story}>
+                {STORY.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
                 ))}
-              </ul>
-            </div>
-            */}
+              </div>
+            )}
+
+            {SHOW_SIDE && (
+              <div className={styles.side}>
+                <section aria-labelledby={TESTIMONIALS_ID}>
+                  {/* Not shown: names the testimonials for screen readers. */}
+                  <h3 id={TESTIMONIALS_ID} className={styles.srOnly}>
+                    Kind words from people I’ve worked with
+                  </h3>
+                  <Testimonials centred={!SHOW_STORY} />
+                </section>
+
+                <p className={styles.story}>{ASIDE}</p>
+
+                {/* Personas: switched off for now.
+                <div>
+                  <h3 className={styles.label}>
+                    I’ve extensively worked around these personas,
+                    <br />
+                    where I’ve solved business problems for trust, resilience & familiarity
+                  </h3>
+                  <ul className={styles.personas}>
+                    {PERSONAS.map(({ label, art }) => (
+                      <li key={label}>
+                        <img
+                          className={styles.personaArt}
+                          src={art}
+                          alt=""
+                          width="64"
+                          height="64"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <span>{label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                */}
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }

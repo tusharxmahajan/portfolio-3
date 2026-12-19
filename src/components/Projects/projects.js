@@ -7,6 +7,10 @@
  * (3024 × 1804) named with @2x (procurement@2x.png), optional, is served to sharper ones.
  * A missing file shows a tinted box with the caption instead.
  *
+ * A project shown on phones instead (phones) has two screenshots of a page on a phone, exported
+ * at twice a phone's 390 × 844 (780 × 1688), each in a mobile browser frame; the top of each
+ * is shown, as far as the frame has room.
+ *
  * @typedef {object} Project
  * @property {string} slug          id, and the URL hash that opens the project (#trips)
  * @property {string} title         the gradient title
@@ -15,8 +19,11 @@
  * @property {{ label: string, value: string }[]} meta  exactly 4, shown 2 × 2
  * @property {string} href          the case study; opens over the page once there's one for the
  *   slug in src/case-studies/index.js
- * @property {{ src: string, alt: string, width?: number, height?: number }} image  file name
- *   in src/assets/projects/, and its size if it isn't the designs' 1512 × 902
+ * @property {{ src: string, alt: string, width?: number, height?: number }} [image]  file name
+ *   in src/assets/projects/, and its size if it isn't the designs' 1512 × 902; required, unless
+ *   the project has phones
+ * @property {{ src: string, alt: string }[]} [phones]  two phone screens, side by side, in place
+ *   of the desktop one: file names in src/assets/projects/
  * @property {string} [url]         in the screen's address bar, host then path; blank if none
  */
 
@@ -61,21 +68,6 @@ export const PROJECTS = [
     },
   },
   {
-    slug: 'paas-retro',
-    title: 'PaaS vertical + Retro',
-    caption: 'paas vertical + retro',
-    description:
-      'Employee, Finance and Travel Desk interfaces designed from zero, and Retro, the design system DICE’s SaaS products went on to adopt.',
-    meta: [
-      { label: 'role', value: 'Senior product designer' },
-      { label: 'scope', value: '0 → 1' },
-      { label: 'year', value: '[year]' },
-      { label: 'status', value: 'Adopted across SaaS' },
-    ],
-    href: '/work/paas-retro',
-    image: { src: 'paas-retro.png', alt: 'PaaS vertical interface built on the Retro design system' },
-  },
-  {
     slug: 'trips',
     title: 'Trips redesign',
     caption: 'trips redesign',
@@ -88,7 +80,27 @@ export const PROJECTS = [
       { label: 'status', value: '[status]' },
     ],
     href: '/work/trips',
-    image: { src: 'trips.png', alt: 'Unified trip itinerary view' },
+    image: {
+      src: 'trips.webp',
+      alt: 'Flight search from Pune to Bangalore and back: filters down the left, the flights listed, one opened out to compare its fares (Retail, SME, Corporate), and the chosen onward flight along the bottom',
+    },
+  },
+  {
+    slug: 'project-four',
+    title: '[Project title]',
+    caption: '[project title]',
+    description: '[One or two lines: the problem, what you did, and how it landed.]',
+    meta: [
+      { label: 'role', value: '[role]' },
+      { label: 'team', value: '[team]' },
+      { label: 'year', value: '[year]' },
+      { label: 'status', value: '[status]' },
+    ],
+    href: '/work/project-four',
+    phones: [
+      { src: 'project-four-1.png', alt: '[What the first screen shows]' },
+      { src: 'project-four-2.png', alt: '[What the second screen shows]' },
+    ],
   },
 ]
 

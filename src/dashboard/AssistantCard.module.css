@@ -1,0 +1,148 @@
+/*
+ * The AI assistant card (AssistantCard.jsx): 381 × 395, a blue gradient from its upper left,
+ * washed pale from its lower right. Its content is 18px in from either side.
+ */
+
+.card {
+  /* Colour */
+  --blue: #0088f8;
+  --blue-mid: #32a1fa;
+  --blue-pale: #e7f3ff;
+  --title: #fff;
+  --date: #d4ebff;
+  --pill: #fff;
+  --pill-text: #101010;
+
+  /* Surface */
+  --radius: 19px;
+  --gradient: linear-gradient(135deg, var(--blue) 0%, var(--blue-mid) 52%, var(--blue-pale) 100%);
+  --wash: radial-gradient(70% 58% at 100% 100%, rgb(255 255 255 / 0.5), rgb(231 243 255 / 0) 72%);
+  --shadow: var(--shadow-restrained), 0 16px 32px -16px rgb(0 136 248 / 0.4);
+  --pill-shadow: 0 2px 8px rgb(0 72 150 / 0.12);
+
+  /* Type */
+  --title-size: 21px;
+  --title-lh: 28px;
+  --date-size: 14px;
+  --date-lh: 20px;
+  --headline-size: 31px;
+  --headline-lh: 36px;
+  --headline-tracking: -0.02em;
+  --pill-size: 14px;
+  --pill-lh: 20px;
+
+  /* Size and spacing */
+  --width: 381px;
+  --height: 395px;
+  --inset: 18px;
+  --button: 36px;
+  --icon-gap: 8px;
+  --date-top: 32px; /* the header → the date */
+  --headline-top: 8px;
+  --pill-height: 37px;
+  --pill-pad-x: 16px;
+  --pill-gap: 8px;
+
+  display: flex;
+  flex-direction: column;
+  width: var(--width);
+  height: var(--height);
+  padding: var(--inset);
+  border-radius: var(--radius);
+  color: var(--title);
+  background: var(--wash), var(--gradient);
+  box-shadow: var(--shadow);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--button);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--icon-gap);
+  font-size: var(--title-size);
+  font-weight: 500;
+  line-height: var(--title-lh);
+}
+
+.sparkles {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.expand {
+  display: grid;
+  place-items: center;
+  width: var(--button);
+  height: var(--button);
+  border-radius: 50%;
+  color: var(--pill-text);
+  background: var(--pill);
+  box-shadow: var(--pill-shadow);
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.date {
+  margin-top: var(--date-top);
+  font-size: var(--date-size);
+  line-height: var(--date-lh);
+  color: var(--date);
+}
+
+.headline {
+  margin-top: var(--headline-top);
+  font-size: var(--headline-size);
+  font-weight: 400;
+  line-height: var(--headline-lh);
+  letter-spacing: var(--headline-tracking);
+}
+
+.line {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Stacked at the bottom, each as wide as its label. */
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pill-gap);
+  margin-top: auto;
+}
+
+.suggestion {
+  min-width: var(--pill-width); /* the design's, from AssistantCard.jsx */
+  height: var(--pill-height);
+  padding: 0 var(--pill-pad-x);
+  border-radius: calc(var(--pill-height) / 2);
+  font-size: var(--pill-size);
+  font-weight: 500;
+  line-height: var(--pill-lh);
+  white-space: nowrap;
+  color: var(--pill-text);
+  background: var(--pill);
+  box-shadow: var(--pill-shadow);
+}
+
+.expand:focus-visible,
+.suggestion:focus-visible {
+  outline: 2px solid var(--title);
+  outline-offset: 2px;
+}

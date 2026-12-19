@@ -2,7 +2,8 @@
  * Testimonials (Testimonials.jsx), in About, a timed carousel: the chosen quote, over the
  * faces in a row of pills, the chosen one opened out to name, role and company, with the
  * timer drawing round it, a ring in the theme's gradient. Centred while the
- * section is (under 900px), from the left edge beside the story. Colours, the inset and the
+ * section is (under 900px, or with no story beside it: .centred), from the left edge beside the
+ * story. Colours, the inset and the
  * quote's type come from About's tokens (About.module.css), which these inherit; 100cqw is
  * About's width (it's the container).
  *
@@ -40,6 +41,7 @@
   --run-start: 0px;
   --run-end: 0px;
   --run-clear: var(--space-24);
+  --row-margin: auto; /* either side of the pills: centred */
 
   /* Motion */
   --interval: 7s; /* each quote's time: its ring drawing round (then on to the next) */
@@ -60,9 +62,16 @@
   }
 }
 
-/* Beside the story, at its narrowest: only rightwards (the story is to the left). */
+/* Beside the story: from the left edge. */
+@media (min-width: 900px) {
+  .testimonials:not(.centred) {
+    --row-margin: 0;
+  }
+}
+
+/* And at its narrowest, only rightwards (the story is to the left). */
 @media (min-width: 900px) and (max-width: 1119px) {
-  .testimonials {
+  .testimonials:not(.centred) {
     --run-end: calc(var(--inset) + (100cqw - min(100cqw, var(--content-max))) / 2);
   }
 }
@@ -71,9 +80,9 @@
 
 /* One line, scrolling sideways if it must (no scrollbar: swipe, or choose a face). Its
    negative margin is the room it runs into (at least the focus ring's), its padding what its
-   pills keep clear inside that (the ring's, or --run-clear where it runs). Centred, under 900px, by its first and last pills' auto margins: unlike
-   centring the row, they let it scroll from its start when it's too wide. Positioned, so it
-   holds (and clips) its screen-reader text too, which would otherwise widen the page. */
+   pills keep clear inside that (the ring's, or --run-clear where it runs). Centred, where it is
+   (--row-margin), by its first and last pills' auto margins: unlike centring the row, they let
+   it scroll from its start when it's too wide. Positioned, so it holds (and clips) its screen-reader text too, which would otherwise widen the page. */
 .people {
   position: relative;
   display: flex;
@@ -93,14 +102,12 @@
   display: none;
 }
 
-@media (max-width: 899px) {
-  .pill:first-child {
-    margin-inline-start: auto;
-  }
+.pill:first-child {
+  margin-inline-start: var(--row-margin);
+}
 
-  .pill:last-child {
-    margin-inline-end: auto;
-  }
+.pill:last-child {
+  margin-inline-end: var(--row-margin);
 }
 
 /* The face, then (if chosen) the name over the role and company; the ring over it all. */

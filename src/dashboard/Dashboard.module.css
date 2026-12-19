@@ -1,0 +1,88 @@
+/*
+ * The dashboard page (Dashboard.jsx): the composition is 1200 × 900 from the page's top left;
+ * a larger window shows more of the mosaic, a smaller one scrolls.
+ */
+
+.page {
+  /* Colour: cool, saturated blue against pale aqua */
+  --sky: #a9cbf6;
+  --blue: #88c0e8;
+  --aqua: #b8e9ef;
+  --white: #fafcfe;
+  --tile-edge: #e9f5fc;
+
+  /* Surface */
+  --tile-radius: 12px;
+  --shadow-restrained: 0 4px 16px rgb(38 105 160 / 0.12); /* both cards' */
+
+  /* The cards, by their top left */
+  --assistant-x: 607px;
+  --assistant-y: 123px;
+  --scheduler-x: 214px;
+  --scheduler-y: 442px;
+
+  position: relative;
+  min-width: 1200px;
+  height: 100vh;
+  min-height: 900px;
+  overflow: hidden;
+  /* Under the tiles, seen through them and in their gutters: the palette, in soft pools,
+     placed on the composition (px), so they stay put as the window grows. */
+  background:
+    radial-gradient(620px 520px at 140px 120px, var(--blue), rgb(136 192 232 / 0) 72%),
+    radial-gradient(700px 560px at 1080px 80px, var(--sky), rgb(169 203 246 / 0) 72%),
+    radial-gradient(760px 600px at 260px 860px, var(--aqua), rgb(184 233 239 / 0) 72%),
+    radial-gradient(680px 540px at 1000px 820px, var(--blue), rgb(136 192 232 / 0) 72%),
+    var(--sky);
+}
+
+.mosaic {
+  position: absolute;
+  inset: 0;
+}
+
+/* Frosted acrylic: translucent, lit from its upper left, a 1px pale edge. */
+.tile {
+  position: absolute;
+  border: 1px solid var(--tile-edge);
+  border-radius: var(--tile-radius);
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 64%),
+    var(--fill);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+/* Diffuse light over the whole mosaic: brightest above the assistant, falling off to the
+   corners. */
+.light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 640px at 720px 300px, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 70%),
+    radial-gradient(1400px 1000px at 600px 450px, rgb(255 255 255 / 0), rgb(37 108 170 / 0.08) 100%);
+}
+
+.assistant,
+.scheduler {
+  position: absolute;
+}
+
+.assistant {
+  left: var(--assistant-x);
+  top: var(--assistant-y);
+}
+
+.scheduler {
+  left: var(--scheduler-x);
+  top: var(--scheduler-y);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

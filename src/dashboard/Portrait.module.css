@@ -1,0 +1,9 @@
+.portrait {
+  display: block;
+  flex: none;
+  width: var(--portrait-size, 24px);
+  height: var(--portrait-size, 24px);
+  border-radius: 50%;
+  object-fit: cover;
+  overflow: hidden;
+}

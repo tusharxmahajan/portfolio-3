@@ -2,7 +2,8 @@
  * About (About.jsx) — after the gallery: the statement (StatementTitle, with its own styles:
  * the lead over the stepped connector line, the full width of the screen), then the story, and
  * the side: the testimonials over its last line, "Apart from designing…" — one under the
- * other, centred, in a narrower column; side by side from 900px, on the projects' column.
+ * other, centred, in a narrower column; side by side from 900px, on the projects' column
+ * (.beside: only while the story is shown, SHOW_STORY in About.jsx).
  * (The personas are switched off, in About.jsx; their styles are kept, at the end.)
  */
 
@@ -77,6 +78,12 @@
   text-align: center;
 }
 
+/* Nothing under the statement (About.jsx): its line → the footer's portrait (the line's raised
+   middle, over his head, is 32px further). */
+.statementOnly {
+  --section-bottom: var(--space-40);
+}
+
 .inner {
   max-width: var(--content-max);
   margin-inline: auto;
@@ -117,7 +124,7 @@
    going between them: the story on the column's left edge, the side on its right), their
    tops level, each from its left edge. */
 @media (min-width: 900px) {
-  .body {
+  .beside {
     grid-template-columns: repeat(2, minmax(0, var(--column-max)));
     justify-content: space-between;
     align-items: start;

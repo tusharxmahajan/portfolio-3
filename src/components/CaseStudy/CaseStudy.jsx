@@ -1,8 +1,6 @@
-import gsap from 'gsap'
-import Lenis from 'lenis'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { getLenis } from '../../hooks/useSmoothScroll.js'
 import PresentationGuide from '../PresentationGuide/PresentationGuide.jsx'
+import { getLenis } from '../../hooks/useSmoothScroll.js'
 import projects from '../Projects/Projects.module.css'
 import styles from './CaseStudy.module.css'
 import { OPENING, playIn, playOut } from './motion.js'
@@ -12,9 +10,7 @@ import { OPENING, playIn, playOut } from './motion.js'
 const SIDE_BY_SIDE = '(min-width: 1024px) and (min-height: 640px)'
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
-const GLIDE = { duration: 0.9, easing: (t) => 1 - Math.pow(1 - t, 4) } // to a slide
 const DRAG_FROM = 4 // px the pointer moves before it's a drag
-const DRAG_THROW = 200 // ms of the speed it's let go at, carried on
 const AT_START = 40 // px from the first slide that still counts as being on it
 const GUIDE_AFTER = OPENING + 1000 // ms until the guide, the first time: a second on the open slide
 
@@ -54,10 +50,7 @@ function Chapters({ chapters, current, onGo }) {
     const el = bar.current
     const button = el.querySelector('[aria-current]')
     if (!button || el.scrollWidth <= el.clientWidth) return
-    el.scrollTo({
-      left: button.offsetLeft - (el.clientWidth - button.offsetWidth) / 2,
-      behavior: reducedMotion() ? 'instant' : 'smooth',
-    })
+    el.scrollTo({ left: button.offsetLeft - (el.clientWidth - button.offsetWidth) / 2 })
   }, [current])
 
   return (
@@ -104,8 +97,6 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
   const holder = useRef(null)
   const scroller = useRef(null)
   const bars = useRef(null)
-  const lenis = useRef(null)
-  const target = useRef(null) // the slide a glide is on its way to
   const trigger = useRef(null) // what had the focus before: the project's button
   const [index, setIndex] = useState(0)
 
@@ -145,16 +136,7 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
   const goTo = useCallback(
     (i) => {
       const to = Math.min(Math.max(i, 0), slides.length - 1)
-      const position = positionOf(to)
-      if (lenis.current) {
-        target.current = to
-        lenis.current.scrollTo(position, { ...GLIDE, onComplete: () => (target.current = null) })
-      } else {
-        scroller.current.scrollTo({
-          [sideBySide ? 'left' : 'top']: position,
-          behavior: reducedMotion() ? 'instant' : 'smooth',
-        })
-      }
+      scroller.current.scrollTo({ [sideBySide ? 'left' : 'top']: positionOf(to) })
     },
     [positionOf, sideBySide, slides.length],
   )
@@ -182,7 +164,7 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
 
     document.title = `${title} · Tushar Mahajan`
     html.style.overflow = 'hidden'
-    getLenis()?.stop()
+    getLenis()?.stop() // the page's smooth scroll, still under it
     behind.forEach((el) => (el.inert = true))
     scroller.current.focus({ preventScroll: true })
 
@@ -214,7 +196,6 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
       return
     }
     let live = true
-    lenis.current?.stop()
     const el = scroller.current
     const atStart = (sideBySide ? el.scrollLeft : el.scrollTop) < AT_START
     const screen = atStart ? document.querySelector(`[data-screen="${slug}"]`) : null
@@ -228,40 +209,14 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
 
   // ---------- Travelling ----------
 
-  // Side by side, the wheel — up and down too — moves along the row, as smoothly as the page.
+  // Side by side, the wheel's up and down moves along the row too.
   useEffect(() => {
     const el = scroller.current
-    if (!sideBySide || reducedMotion()) return
-    const smooth = new Lenis({
-      wrapper: el,
-      content: el.firstElementChild,
-      orientation: 'horizontal',
-      gestureOrientation: 'both',
-      autoRaf: false,
-      lerp: 0.1,
-      overscroll: false,
-    })
-    const forget = () => (target.current = null) // taking over from a glide
-    smooth.on('virtual-scroll', forget)
-    const raf = (time) => smooth.raf(time * 1000)
-    gsap.ticker.add(raf)
-    lenis.current = smooth
-    return () => {
-      gsap.ticker.remove(raf)
-      smooth.destroy()
-      lenis.current = null
-      target.current = null
-    }
-  }, [sideBySide])
-
-  // Without smooth scrolling, still turn the wheel's up and down into sideways.
-  useEffect(() => {
-    const el = scroller.current
-    if (!sideBySide || !reducedMotion()) return
+    if (!sideBySide) return
     const onWheel = (e) => {
       if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
       e.preventDefault()
-      el.scrollLeft += e.deltaY
+      el.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : 1) // lines (Firefox's wheel) to px
     }
     el.addEventListener('wheel', onWheel, { passive: false })
     return () => el.removeEventListener('wheel', onWheel)
@@ -330,7 +285,7 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
     if (closing) return
     const onKey = (e) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
-      const from = target.current ?? onSlide.current
+      const from = onSlide.current
       const go = (i) => {
         e.preventDefault()
         goTo(i)
@@ -349,11 +304,11 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
     return () => window.removeEventListener('keydown', onKey)
   }, [closing, goTo, onClose, sideBySide, slides.length])
 
-  // Dragging the row with the mouse; let go in motion, it carries on a little.
+  // Dragging the row with the mouse.
   const drag = useRef(null)
   const onPointerDown = (e) => {
     if (!sideBySide || e.pointerType !== 'mouse' || e.button !== 0) return
-    drag.current = { x: e.clientX, left: scroller.current.scrollLeft, moving: false, speed: 0, at: e.timeStamp, last: e.clientX }
+    drag.current = { x: e.clientX, left: scroller.current.scrollLeft, moving: false }
   }
   useEffect(() => {
     const move = (e) => {
@@ -361,20 +316,10 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
       if (!d) return
       if (!d.moving && Math.abs(e.clientX - d.x) < DRAG_FROM) return
       d.moving = true
-      target.current = null
-      const dt = e.timeStamp - d.at
-      if (dt > 0) d.speed = (d.last - e.clientX) / dt
-      d.at = e.timeStamp
-      d.last = e.clientX
-      const left = d.left + d.x - e.clientX
-      if (lenis.current) lenis.current.scrollTo(left, { immediate: true })
-      else scroller.current.scrollLeft = left
+      scroller.current.scrollLeft = d.left + d.x - e.clientX
     }
-    const up = (e) => {
-      const d = drag.current
+    const up = () => {
       drag.current = null
-      if (!d?.moving || !lenis.current || e.timeStamp - d.at > 80) return
-      lenis.current.scrollTo(scroller.current.scrollLeft + d.speed * DRAG_THROW, { lerp: 0.1 })
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
@@ -392,9 +337,9 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
+      data-lenis-prevent
       aria-labelledby={titleId}
       data-surface="light"
-      data-lenis-prevent
     >
       <div ref={backdrop} className={styles.backdrop} />
 

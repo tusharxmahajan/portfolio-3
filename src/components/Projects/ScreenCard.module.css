@@ -112,3 +112,140 @@
   letter-spacing: var(--label-tracking);
   color: var(--blue-700);
 }
+
+/* ---------- Phones ---------- */
+
+/* The room a browser frame takes at this width: the designs' 1512 × 902 under its two bars
+   (100cqw: the box's own width). The phones stand in it, full height, centred. */
+.phonesBox {
+  container-type: inline-size;
+}
+
+.phones {
+  display: flex;
+  justify-content: center;
+  gap: var(--phones-gap);
+  height: calc(100cqw * 902 / 1512 + var(--bar-height) + var(--toolbar-height));
+}
+
+/* Each as the browser frame is — white, its hairline, the raised tile's shadow — but a phone's
+   shape and rounder. On hover, a ring round it (--ring, set by CaseStudyLink.module.css). */
+.phone {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 100%;
+  aspect-ratio: var(--phone-shape);
+  overflow: hidden;
+  border-radius: var(--phone-radius);
+  background: var(--color-white);
+  box-shadow:
+    0 0 0 var(--frame-stroke) var(--divider),
+    var(--frame-shadow);
+  outline: var(--focus-ring);
+  outline-color: var(--ring, transparent);
+  outline-offset: var(--focus-offset);
+  transition: outline-color 200ms ease-out;
+}
+
+.status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--status-height);
+  padding: 0 var(--status-pad);
+  font-family: var(--font-sans);
+  font-size: var(--status-size);
+  font-weight: 600;
+  line-height: var(--status-lh);
+  color: var(--status-color);
+}
+
+.statusIcons {
+  display: flex;
+  align-items: center;
+  gap: var(--status-gap);
+}
+
+/* Each its drawing's shape (ScreenCard.jsx), at the icons' height. */
+.signal {
+  height: var(--status-icon);
+  aspect-ratio: 16 / 12;
+}
+
+.battery {
+  height: var(--status-icon);
+  aspect-ratio: 22 / 12;
+}
+
+/* The browser's bar: the address in a pill across it, centred, the hairline under it. */
+.phoneBar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--phone-bar-height);
+  padding: 0 var(--phone-bar-pad);
+  box-shadow: inset 0 calc(-1 * var(--frame-stroke)) 0 var(--bar-border);
+  color: var(--toolbar-icon-color);
+}
+
+.phoneAddress {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--address-gap);
+  min-width: 0;
+  height: var(--address-height);
+  padding: 0 var(--address-pad);
+  border-radius: calc(var(--address-height) / 2);
+  background: var(--address-bg);
+}
+
+.phoneAddress .url {
+  font-size: var(--phone-url-size);
+  line-height: var(--phone-url-lh);
+}
+
+.phoneLock {
+  flex: none;
+  width: var(--phone-icon);
+  height: var(--phone-icon);
+}
+
+/* The page: what's left of the phone's height, down to its bottom edge (the home bar lies over
+   it), the screenshot's top. */
+.phoneShot {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: var(--shot-bg);
+}
+
+.phoneShot .placeholder {
+  padding: 0 var(--status-pad);
+  text-align: center;
+}
+
+/* Clear, over the page's foot: only the bar itself shows. */
+.home {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--home-height);
+}
+
+.home::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--home-width);
+  height: var(--home-thickness);
+  border-radius: calc(var(--home-thickness) / 2);
+  background: var(--home-color);
+  translate: -50% -50%;
+}

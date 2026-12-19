@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import iDot from '../../assets/i-dot.svg'
 import avatar from '../../assets/avatar.webp' // the footer's portrait, cropped to his head
+import { getLenis } from '../../hooks/useSmoothScroll.js'
 import GlassTag from '../GlassTag/GlassTag.jsx'
 import Ticker from '../Ticker/Ticker.jsx'
 import ConnectorLine from './ConnectorLine.jsx'
-import { bandThrough, glowCircle, horizonHitPath } from './gradient.js'
+import {
+  bandThrough,
+  bulgeRadius,
+  drawBulge,
+  glowCircle,
+  horizonHitPath,
+  SHOW_BULGE,
+} from './gradient.js'
 import styles from './Hero.module.css'
 import { LOGOS } from './logos.js'
+import ScrollCue from './ScrollCue.jsx'
 import { useHeroIntro } from './useHeroIntro.js'
 
 const LINKS = [
@@ -16,6 +25,13 @@ const LINKS = [
 ]
 
 const FOCUS_AREAS = ['B2B SaaS', 'heavy data', 'complex workflows']
+
+// The text around the headline (hi, worked across, previously, links). Hidden for now; true
+// brings it back.
+const SHOW_META = false
+
+// The lines branching out from the headline to that text (desktop). Hidden with it.
+const SHOW_LINES = false
 
 // When each connector pulse first sets off (s), per branch, top first: left line, then right.
 // Each fires every 8s (ConnectorLine.module.css), so these space them 2s apart, alternating
@@ -62,8 +78,9 @@ function useCoveredFlag(heroRef, backdropRef) {
 // Sizes the gradient's circle to its box (gradient.js): publishes its radius as --glow-r, for
 // the CSS, and fits the horizon's hit area to it — everything outside the circle where the
 // horizon's colour starts; inside it the horizon is fully transparent, so pointer events
-// pass through to the hero. Again whenever the box resizes.
-function useGlowCircle(backdropRef, horizonHitRef) {
+// pass through to the hero. Draws the bulge in the middle of its bottom edge, on both and
+// below them (its radius, for the CSS: --bulge-r). Again whenever the box resizes.
+function useGlowCircle({ backdropRef, horizonRef, bulgeRef, horizonHitRef }) {
   useLayoutEffect(() => {
     const backdrop = backdropRef.current
     const root = document.documentElement
@@ -71,6 +88,11 @@ function useGlowCircle(backdropRef, horizonHitRef) {
       const { offsetWidth: width, offsetHeight: height } = backdrop
       root.style.setProperty('--glow-r', `${glowCircle(width, height).r}px`)
       horizonHitRef.current.setAttribute('d', horizonHitPath(width, height))
+      root.style.setProperty('--bulge-r', `${bulgeRadius(width)}px`)
+      if (!SHOW_BULGE) return
+      drawBulge(backdrop.querySelector('canvas'), width, height)
+      drawBulge(bulgeRef.current.querySelector('canvas'), width, height)
+      drawBulge(horizonRef.current.querySelector('canvas'), width, height, { horizon: true })
     }
     update()
     const observer = new ResizeObserver(update)
@@ -78,14 +100,16 @@ function useGlowCircle(backdropRef, horizonHitRef) {
     return () => {
       observer.disconnect()
       root.style.removeProperty('--glow-r')
+      root.style.removeProperty('--bulge-r')
     }
-  }, [backdropRef, horizonHitRef])
+  }, [backdropRef, horizonRef, bulgeRef, horizonHitRef])
 }
 
 const FLAT = { y: 0, angle: 0 }
 
 // The path the logos travel along: the gradient's colour band through their row, which runs
-// parallel to its bottom curve (see bandThrough) — here, just outside it. Measured against
+// parallel to its bottom curve (see bandThrough) — here, just outside it, dipping under the
+// bulge (for which there's room under the row: .logos' padding). Measured against
 // the backdrop (which, like the logos, scrolls with the page), and again whenever either
 // resizes.
 function useLogoPath(backdropRef, clientsRef) {
@@ -97,9 +121,10 @@ function useLogoPath(backdropRef, clientsRef) {
     const logo = ticker.querySelector('[role="img"]')
     const measure = () => {
       const box = backdrop.getBoundingClientRect()
-      // The row runs along the ticker's bottom edge (the space above is room for the curve).
-      const row = ticker.getBoundingClientRect().bottom - logo.offsetHeight / 2 - box.top
-      band.current = bandThrough(box.width, box.height, row)
+      // The row runs along the bottom of the ticker's content (its padding is room for the curve).
+      const bottom = ticker.getBoundingClientRect().bottom - parseFloat(getComputedStyle(ticker).paddingBottom)
+      const row = bottom - logo.offsetHeight / 2 - box.top
+      band.current = bandThrough(box.width, box.height, row, { clear: true })
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -118,19 +143,29 @@ function useLogoPath(backdropRef, clientsRef) {
  *   horizon   the gradient's bottom curve — scrolls with the backdrop, above the content,
  *             so as the gradient moves up its curve envelops the content
  * followed by the client logos, just under the curve (and, with the hero, filling the first
- * screen), travelling along it.
+ * screen), travelling along it; and under them an arrow down, at the screen's bottom edge.
  */
 export default function Hero() {
   const heroRef = useRef(null)
   const backdropRef = useRef(null)
   const horizonRef = useRef(null)
+  const bulgeRef = useRef(null)
   const clientsRef = useRef(null)
   const horizonHitRef = useRef(null)
   useHeroHeight(heroRef)
-  useGlowCircle(backdropRef, horizonHitRef)
+  useGlowCircle({ backdropRef, horizonRef, bulgeRef, horizonHitRef })
   useCoveredFlag(heroRef, backdropRef)
-  useHeroIntro(heroRef, { backdropRef, horizonRef, clientsRef })
+  useHeroIntro(heroRef, { backdropRef, horizonRef, bulgeRef, clientsRef })
   const logoPath = useLogoPath(backdropRef, clientsRef)
+
+  // On past the logos, to the work: gliding with the page's smooth scroll, or straight there
+  // without it (reduced motion).
+  const toWork = () => {
+    const top = clientsRef.current.getBoundingClientRect().bottom + window.scrollY
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(top)
+    else window.scrollTo({ top })
+  }
 
   return (
     <>
@@ -163,65 +198,75 @@ export default function Hero() {
             </span>
           </h1>
 
-          <div className={`${styles.meta} ${styles.hi}`} data-meta="hi">
-            <p className={styles.label}>hi</p>
-            <p className={styles.body}>I’m Tushar Mahajan</p>
-          </div>
+          {SHOW_META && (
+            <>
+              <div className={`${styles.meta} ${styles.hi}`} data-meta="hi">
+                <p className={styles.label}>hi</p>
+                <p className={styles.body}>I’m Tushar Mahajan</p>
+              </div>
 
-          <div className={`${styles.meta} ${styles.work}`} data-meta="work">
-            <p className={styles.label}>worked across</p>
-            <p className={styles.body}>enterprise spends, finances, & operations space</p>
-            <p className={`${styles.body} ${styles.row} ${styles.tags}`}>
-              {FOCUS_AREAS.map((area, i) => (
-                // Separator travels with the tag after it, so a line never ends on "·".
-                <span key={area} className={styles.tag}>
-                  {i > 0 && <span aria-hidden="true">·</span>}
-                  {area}
-                </span>
-              ))}
-            </p>
-          </div>
+              <div className={`${styles.meta} ${styles.work}`} data-meta="work">
+                <p className={styles.label}>worked across</p>
+                <p className={styles.body}>enterprise spends, finances, & operations space</p>
+                <p className={`${styles.body} ${styles.row} ${styles.tags}`}>
+                  {FOCUS_AREAS.map((area, i) => (
+                    // Separator travels with the tag after it, so a line never ends on "·".
+                    <span key={area} className={styles.tag}>
+                      {i > 0 && <span aria-hidden="true">·</span>}
+                      {area}
+                    </span>
+                  ))}
+                </p>
+              </div>
 
-          <div className={`${styles.meta} ${styles.end} ${styles.previously}`} data-meta="previously">
-            <p className={styles.label}>previously</p>
-            <p className={`${styles.body} ${styles.row} ${styles.role}`}>
-              <span>Senior Product Designer at</span>
-              <span>Dice</span>
-            </p>
-            <p className={styles.body}>4 yrs of exp</p>
-          </div>
+              <div className={`${styles.meta} ${styles.end} ${styles.previously}`} data-meta="previously">
+                <p className={styles.label}>previously</p>
+                <p className={`${styles.body} ${styles.row} ${styles.role}`}>
+                  <span>Senior Product Designer at</span>
+                  <span>Dice</span>
+                </p>
+                <p className={styles.body}>4 yrs of exp</p>
+              </div>
 
-          <nav
-            className={`${styles.meta} ${styles.end} ${styles.links}`}
-            aria-label="Links"
-            data-meta="links"
-          >
-            <p className={styles.label}>links</p>
-            <ul className={`${styles.body} ${styles.row} ${styles.linkList}`}>
-              {LINKS.map(({ label, href }) => (
-                <li key={label}>
-                  <a
-                    className={styles.link}
-                    href={href}
-                    {...(isExternal(href) && { target: '_blank', rel: 'noopener noreferrer' })}
-                  >
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+              <nav
+                className={`${styles.meta} ${styles.end} ${styles.links}`}
+                aria-label="Links"
+                data-meta="links"
+              >
+                <p className={styles.label}>links</p>
+                <ul className={`${styles.body} ${styles.row} ${styles.linkList}`}>
+                  {LINKS.map(({ label, href }) => (
+                    <li key={label}>
+                      <a
+                        className={styles.link}
+                        href={href}
+                        {...(isExternal(href) && { target: '_blank', rel: 'noopener noreferrer' })}
+                      >
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </>
+          )}
 
-          <div className={`${styles.line} ${styles.lineLeft}`} aria-hidden="true">
-            <ConnectorLine data-anim="line" pulseDelays={PULSE_DELAYS.left} />
-          </div>
-          <div className={`${styles.line} ${styles.lineRight}`} aria-hidden="true">
-            <ConnectorLine data-anim="line" pulseDelays={PULSE_DELAYS.right} />
-          </div>
+          {SHOW_LINES && (
+            <>
+              <div className={`${styles.line} ${styles.lineLeft}`} aria-hidden="true">
+                <ConnectorLine data-anim="line" pulseDelays={PULSE_DELAYS.left} />
+              </div>
+              <div className={`${styles.line} ${styles.lineRight}`} aria-hidden="true">
+                <ConnectorLine data-anim="line" pulseDelays={PULSE_DELAYS.right} />
+              </div>
+            </>
+          )}
         </div>
       </section>
 
-      <div ref={backdropRef} className={styles.backdrop} data-anim="backdrop" aria-hidden="true" />
+      <div ref={backdropRef} className={styles.backdrop} data-anim="backdrop" aria-hidden="true">
+        {SHOW_BULGE && <canvas className={styles.bulge} />}
+      </div>
 
       {/* The gradient's bottom curve, moving up with the backdrop over the still content and
           enveloping it; the next section follows straight on. */}
@@ -231,11 +276,19 @@ export default function Hero() {
             <path ref={horizonHitRef} clipRule="evenodd" />
           </clipPath>
         </svg>
+        <div className={styles.horizonFill} />
+        {SHOW_BULGE && <canvas className={styles.bulge} />}
       </div>
 
       {/* Client logos, just under the gradient's curve, travelling along it. Each is its
           white artwork used as a mask (see .logo). */}
       <div ref={clientsRef} className={styles.clients}>
+        {/* The part of the gradient's bulge that comes out below its box, behind the logos. */}
+        {SHOW_BULGE && (
+          <div ref={bulgeRef} className={styles.below} aria-hidden="true">
+            <canvas className={styles.bulge} />
+          </div>
+        )}
         <Ticker
           className={styles.logos}
           groupClassName={styles.logoGroup}
@@ -257,6 +310,7 @@ export default function Hero() {
             </span>
           ))}
         </Ticker>
+        <ScrollCue className={styles.cue} onClick={toWork} data-anim="cue" />
       </div>
     </>
   )

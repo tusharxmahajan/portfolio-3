@@ -1,12 +1,9 @@
 import { useId, useLayoutEffect, useRef } from 'react'
-import { getLenis } from '../../hooks/useSmoothScroll.js'
 import { fadingDash } from '../Hero/fadingDash.js'
 import CardDetails from './CardDetails.jsx'
 import { lensMap } from './lensMap.js'
 import styles from './MorphSlider.module.css'
 import { SLIDES } from './slides.js'
-
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
 // Motion
 const DRAG_FROM = 5 // px a press travels before it becomes a drag
@@ -16,12 +13,9 @@ const LENS = { strength: 0.048, max: 72 } // its bend, as a share of the stage's
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
-// Scrolls the page: through Lenis when it's running (so it glides, and stays in step), else
-// natively (reduced motion: no glide).
-function scrollPage(top, immediate) {
-  const lenis = getLenis()
-  if (lenis) lenis.scrollTo(top, { immediate })
-  else window.scrollTo({ top, behavior: immediate || window.matchMedia(REDUCED_MOTION).matches ? 'auto' : 'smooth' })
+// Scrolls the page, straight there.
+function scrollPage(top) {
+  window.scrollTo({ top })
 }
 
 // The connector between a card's halves while they're apart: the hero's connector line,
@@ -198,7 +192,7 @@ export default function MorphSlider() {
       render()
     }
     // To a card: scroll the page to where that card is in the middle.
-    const goTo = (index) => scrollPage(pinTop() + clamp(index, 0, last) * step, false)
+    const goTo = (index) => scrollPage(pinTop() + clamp(index, 0, last) * step)
 
     // ---- Input: all of it scrolls the page ----
     let press = null
@@ -220,7 +214,7 @@ export default function MorphSlider() {
       press.lx = event.clientX
       press.lt = event.timeStamp
       const top = pinTop()
-      scrollPage(clamp(press.scroll - dx, top, top + last * step), true)
+      scrollPage(clamp(press.scroll - dx, top, top + last * step))
     }
     const onUp = (event) => {
       if (!press || event.pointerId !== press.id) return
@@ -259,11 +253,8 @@ export default function MorphSlider() {
       const y = window.scrollY
       if (y < top - 1 || y > top + last * step + 1) return
       event.preventDefault()
-      event.stopPropagation() // Lenis (on the window) would read it as a scroll too
       const delta = event.deltaX * (event.deltaMode === 1 ? 16 : 1)
-      const lenis = getLenis()
-      const from = lenis ? lenis.targetScroll : y
-      scrollPage(clamp(from + delta, top, top + last * step), !lenis)
+      scrollPage(clamp(y + delta, top, top + last * step))
     }
 
     const onKey = (event) => {

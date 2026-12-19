@@ -1,15 +1,11 @@
 /*
  * Projects (Projects.jsx) — right under the hero's logos, one after another.
- *   base      < 900px    stacked: title, screen, details; 72px between projects
- *   ≥ 900px              rows, alternating: the screen on one side, title and details on
- *                        the other, 48px apart; 96px between projects
- *   ≥ 1200px             the full design: 64px apart, 112px between projects, larger type
+ *   base      < 900px    stacked: screen, title, details; 72px between projects
+ *   ≥ 900px              two columns, 64px apart, two projects to a row, left to right;
+ *                        across a row the screens, titles and details start level
  *
- * Its content lines up with the hero's corner text ("hi", "links", "worked across",
- * "previously") up to 1200px wide: 24px in on phones; on tablets, 40px in and 880px at most
- * (as the hero's band, .band in Hero.module.css); from 1120px, 72px in (the band's 40px
- * padding plus the meta's 32px). Wider than that, it stops at 1200px, centred — narrower
- * than the hero's.
+ * Its content is 24px in on phones; on tablets, 40px in and 880px at most (as the hero's band,
+ * .band in Hero.module.css); from 1120px, the full width, 100px in from either side.
  */
 
 /* ---------- Tokens ---------- */
@@ -22,65 +18,53 @@
   --blue-700: var(--ink-hover); /* #023e8a */
   --blue-600: #0353a4; /* the button's gradient top on hover */
   --cyan: var(--color-cyan); /* #00b4d8 */
-  --text-body: rgb(3 4 94 / 0.68);
+  /* The description: navy at 56%, about 4.5:1 on white, as light as body text can go. */
+  --text-body: var(--ink-muted);
   /* (The section's own: the global --text-label is the hero's white.) */
   --text-label: rgb(3 4 94 / 0.58);
   --divider: rgb(3 4 94 / 0.08);
   --shot-bg: #e6f4fa;
-  /* The titles' gradient starts at the cyan: about 2.5:1 on white, under the 3:1 that 24px
+  /* The titles' gradient starts at the cyan: about 2.5:1 on white, under the 4.5:1 that 16px
      text needs. #0096c7 (var(--color-cyan-dark)) gives about 3.4:1. */
   --title-gradient-start: var(--cyan);
   --title-gradient: linear-gradient(119deg, var(--title-gradient-start) 0%, var(--navy) 100%);
 
-  /* Motion: hovering the button brings in "open" and brightens it. */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --button-duration: 300ms;
-
   /* Type */
   --label-tracking: var(--type-label-tracking); /* 0.6px */
-  --title-size: 24px;
-  --title-lh: 30px;
-  --title-tracking: -0.3px;
-  --description-size: 17px;
-  --description-lh: 28px;
-  --meta-label-size: 11px;
-  --meta-label-lh: 20px;
-  --meta-value-size: 15px;
-  --meta-value-lh: 24px;
+  --title-size: var(--description-size); /* the description's size, right under it */
+  --title-lh: var(--description-lh);
+  --title-tracking: 0;
+  --description-size: 16px;
+  --description-lh: 24px;
+  --meta-value-size: 11px;
+  --meta-value-lh: 16px;
   --placeholder-size: var(--type-label-size); /* 12 / 24, a screen's name until its image */
   --placeholder-lh: var(--type-label-lh);
 
   /* Section */
   --inset: var(--space-24);
   --content-max: 1512px;
-  /* The logos' band ends 112px above the fold (Hero.module.css), so the first project peeks
-     out 32px above the bottom of the first screen. */
-  --section-top: calc(var(--space-112) - var(--space-32)); /* 80px */
+  /* From the logos' band to the first project: stacked, it starts 4px below the first screen
+     (20px on phones), clear of the arrow above it, pointing at that edge (.cue in
+     Hero.module.css, where --gradient-lift moves both). In the grid (below), higher. */
+  --section-top: var(--space-96);
   --section-bottom: var(--space-40);
 
   /* Projects */
-  --project-gap: var(--space-72); /* between one project's last line and the next's first */
-  --title-gap: var(--space-16); /* under the title: the screen (stacked), the description (rows) */
-  --details-top: var(--space-24); /* screen → details (stacked) */
-  --column-gap: var(--space-48); /* screen ↔ details (rows) */
+  --project-gap: var(--space-72); /* one project's (a row's) last line → the next's screen */
+  --title-top: var(--space-24); /* screen → title */
+  --title-gap: var(--space-8); /* title → details */
+  --column-gap: var(--space-64); /* between the grid's two columns */
 
-  /* Details */
-  --meta-top: var(--space-24);
-  --meta-gap: var(--space-12) var(--space-24);
-  --button-top: 28px;
-
-  /* Case study button */
-  --button-height: 44px;
-  --button-pad-x: var(--space-24); /* either side of the arrow; before "open" on hover */
-  /* On hover, with "open": the arrow has 4px of room either side in its 20px box, so 20px
-     after it and 4px between it and "open" look like 24px and 8px. */
-  --button-pad-end: 20px;
-  --button-gap: var(--space-4);
-  --button-icon: 20px;
-  --button-label-size: 16px;
-  --button-label-lh: 24px;
-  --button-radius: var(--space-12);
-  --button-highlight: inset 0 2px 1px rgb(255 255 255 / 0.16);
+  /* Details: the facts' values, each a raised white pill (as the case study's current chapter),
+     in a row under the description */
+  --meta-top: var(--space-24); /* description → the pills */
+  --pill-gap: var(--space-12);
+  --pill-height: 28px; /* 6px above and below the 16px line */
+  --pill-pad-x: var(--space-12);
+  /* A hint of the hero's rim: light cyan glowing inside the bottom edge, brightening to the
+     white line along it (--pill-shadow), as the gradient does to its curve. */
+  --pill-glow: inset 0 -4px 6px -2px rgb(72 202 228 / 0.28); /* 2px deep; up the round ends to ~9.5px */
 
   /* Screen cards. The frame is drawn in --px, so that the same card can be drawn at another
      size (the first slide of its case study). */
@@ -111,6 +95,31 @@
   --url-host: rgb(3 4 94 / 0.68);
   --url-path: rgb(3 4 94 / 0.4);
 
+  /* Phones, for a project shown on them (phones in projects.js): two, side by side, in the
+     room a browser frame takes at the same width. Drawn as the frame is, in --px. */
+  --phone-shape: 390 / 844; /* a phone's screen, the screenshots' shape */
+  --phones-gap: var(--space-32);
+  --phone-radius: calc(20 * var(--px));
+  /* At the top, the phone's own bar: the time, then the signal and the battery. */
+  --status-height: calc(20 * var(--px));
+  --status-pad: calc(12 * var(--px));
+  --status-size: calc(8 * var(--px));
+  --status-lh: calc(12 * var(--px));
+  --status-color: var(--url-host);
+  --status-gap: calc(4 * var(--px));
+  --status-icon: calc(8 * var(--px)); /* their height */
+  /* Under it, the browser's: the address, centred, the host only. */
+  --phone-bar-height: calc(24 * var(--px));
+  --phone-bar-pad: calc(8 * var(--px));
+  --phone-url-size: calc(8 * var(--px));
+  --phone-url-lh: calc(12 * var(--px));
+  --phone-icon: calc(8 * var(--px));
+  /* At the bottom, the home bar, over the page. */
+  --home-height: calc(12 * var(--px));
+  --home-width: 36%;
+  --home-thickness: calc(4 * var(--px));
+  --home-color: rgb(3 4 94 / 0.24);
+
   /* Focus */
   --focus-ring: 2px solid var(--cyan);
   --focus-offset: 3px;
@@ -123,27 +132,18 @@
   }
 }
 
+/* The grid: its first two screens peek up into the first screen, the arrow pointing down
+   between them, in the gap. */
 @media (min-width: 900px) {
   .tokens {
-    --title-size: 22px;
-    --description-size: 16px;
-    --project-gap: var(--space-96);
+    --section-top: var(--space-72);
   }
 }
 
 @media (min-width: 1120px) {
   .tokens {
-    --inset: var(--space-72);
-    --content-max: calc(1200px + 2 * var(--inset)); /* 1200px of content */
-  }
-}
-
-@media (min-width: 1200px) {
-  .tokens {
-    --title-size: 24px;
-    --description-size: 17px;
-    --project-gap: var(--space-112);
-    --column-gap: var(--space-64);
+    --inset: 100px; /* on the 4px grid, not the 8px: no token */
+    --content-max: none; /* the full width, 100px in from either side */
   }
 }
 
@@ -198,52 +198,36 @@
   gap: var(--project-gap);
 }
 
-/* Stacked (< 900px): title, screen, then its details. */
+/* Each project: its screen, title, then its details — stacked, or a card in the grid. */
 .title {
-  margin-bottom: var(--title-gap);
+  margin-top: var(--title-top);
 }
 
 .details {
-  margin-top: var(--details-top);
+  margin-top: var(--title-gap);
 }
 
-/* Rows (≥ 900px): about 60 / 40, the screen on one side and the title and details on the
-   other, centred as a group on the screen (the empty rows above and below share what's
-   left). If the details are the taller, the screen centres on them instead. The first project has its screen on the left,
-   the next on the right, and so on. */
+/* Grid (≥ 900px): two columns, two projects to a row, left to right. Each project takes three
+   of the grid's rows — screen, title, details — passed down through the item and the article
+   (subgrid), so that across a row the titles start level, and so do the details, whatever a
+   screen's shape or a title's length. Each screen keeps its own shape, whole, at the top of
+   its row. 72px from one row's last line to the next row's screens, as stacked. */
 @media (min-width: 900px) {
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--column-gap);
+  }
+
+  .item,
   .project {
     display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: 1fr auto auto 1fr;
-    grid-template-areas:
-      'screen .'
-      'screen title'
-      'screen details'
-      'screen .';
-    column-gap: var(--column-gap);
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    align-items: start;
   }
 
-  .list > :nth-child(even) > .project {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-areas:
-      '. screen'
-      'title screen'
-      'details screen'
-      '. screen';
-  }
-
-  .screen {
-    grid-area: screen;
-    align-self: center;
-  }
-
-  .title {
-    grid-area: title;
-  }
-
-  .details {
-    grid-area: details;
-    margin-top: 0;
+  .item:nth-child(n + 3) {
+    margin-top: var(--project-gap);
   }
 }

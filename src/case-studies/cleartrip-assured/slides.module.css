@@ -324,9 +324,9 @@
 }
 
 /* The project's screen (ScreenCard.jsx), all of it as much smaller as it is here: 812px of the
-   slide across, 682px on the home page. */
+   slide across, 588px on the home page (a column of its grid on a 1440px screen). */
 .slide .coverScreen {
-  --px: calc(812 / 682 * var(--u));
+  --px: calc(812 / 588 * var(--u));
   --frame-shadow: 0 calc(28 * var(--u)) calc(72 * var(--u)) rgb(0 0 0 / 0.45);
 }
 

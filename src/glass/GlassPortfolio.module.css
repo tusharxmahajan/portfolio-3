@@ -1,0 +1,741 @@
+/*
+ * The glass page (GlassPortfolio.jsx), laid out for a 1440 × 900 window: the sidebar 240px wide;
+ * the panel the rest of the window, edge to edge (1200 × 900). The panel's gradient stays still;
+ * only the wall of tiles inside it scrolls (wall.js places them). In a window under 1080px the
+ * wall becomes one column of its content tiles; under 760px the sidebar sits above the panel.
+ */
+
+.page {
+  /* Colour: cool, a pale ground; the panel's blue under frosted glass */
+  --ground: #f3f6fb;
+  --ink: #0f1115;
+  --muted: #5f6673;
+  --body: #4b5563;
+  --line: #e3e9f2;
+  --tag-edge: #dce1e8;
+  --surface: #fff;
+  --new: #04774a;
+  --new-ground: #ddf5e9;
+
+  /* Glass */
+  --glass: rgb(255 255 255 / 0.15);
+  --glass-edge: rgb(255 255 255 / 0.5);
+  --blur: 30px;
+  /* Corners: every radius goes through --k. Where squircle corners work (iOS-style smoothing,
+     at its fullest), --k is 2: a squircle of twice the radius curves over the same stretch as
+     100% smoothing in Figma does, and keeps about the same depth at its middle (below). */
+  --k: 1;
+  --radius: calc(12px * var(--k)); /* the hero */
+  --radius-outer: calc(16px * var(--k)); /* the glass round a card */
+  --radius-inner: calc(14px * var(--k)); /* the white card in it, 4px in */
+
+  /* Type: 'Bricolage Grotesque' first for ayaneshu.com's own (index.html loads both) */
+  --font: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  /* Text comes in five sizes only: 12/16, 14/20, 16/24, 24/32 and 32/40. The three small ones are
+     spaced 0.01em, each rule its own (an em inherits as the parent's px). */
+
+  /* Motion: the tiles' reveal (useReveal.js sets each one's --reveal-delay) */
+  --reveal-from: 0.4; /* the scale a tile grows from */
+  --reveal-duration: 600ms;
+  --reveal-ease: cubic-bezier(0.34, 1.4, 0.64, 1); /* a touch past full size (~103%), and back: the pop */
+
+  display: flex;
+  height: 100vh;
+  min-height: 640px;
+  background: var(--surface); /* the sidebar's, white; the panel covers the rest */
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.01em;
+}
+
+/* Smooth corners, where they work (elsewhere, the plain round ones at their own size): squircles,
+   twice the radius. The circles stay circles. */
+@supports (corner-shape: squircle) {
+  .page {
+    --k: 2;
+  }
+
+  .page *,
+  .page *::before {
+    corner-shape: squircle;
+  }
+
+  .page .avatar,
+  .page .avatar img,
+  .page .personPhoto,
+  .page .footerDot {
+    corner-shape: round;
+  }
+}
+
+/* The sidebar: ayaneshu.com's, light */
+
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 240px;
+  height: 100%;
+  padding: 32px 16px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border-radius: calc(8px * var(--k));
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #c9dbf1 0%, #8fb2e3 100%);
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.name,
+.role {
+  display: block;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+}
+
+.role {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 32px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 41px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: calc(8px * var(--k));
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.navItem:hover {
+  color: var(--ink);
+}
+
+.navItem[aria-current='page'] {
+  border-color: var(--line);
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.badge {
+  margin-left: auto;
+  padding: 2px 5px;
+  border-radius: calc(4px * var(--k));
+  background: var(--new-ground);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  color: var(--new);
+}
+
+.spacer {
+  flex: 1;
+  min-height: 24px;
+}
+
+/* Where I am, and under it the time there, at the foot; in from the left as the menu is */
+.place {
+  padding: 0 12px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* Its digits all one width, so the line holds still as the seconds change */
+.time {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The panel: the gradient is its own, so it stays put; .scroll moves the wall over it. It runs
+   to the window's top, right and bottom edges, unframed. */
+
+.panel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(58% 52% at 100% 0%, #f2f7ff 0%, rgb(236 245 254 / 0) 100%),
+    radial-gradient(52% 48% at 0% 100%, rgb(246 252 252 / 0.8) 0%, rgb(240 250 251 / 0) 100%),
+    radial-gradient(50% 48% at 100% 100%, rgb(184 164 246 / 0.56) 0%, rgb(184 164 246 / 0.26) 45%, rgb(184 164 246 / 0) 100%),
+    radial-gradient(40% 40% at 100% 58%, rgb(178 204 243 / 0.9) 0%, rgb(178 204 243 / 0) 100%),
+    radial-gradient(62% 55% at 42% 42%, #6fb5ea 0%, rgb(114 184 233 / 0) 100%),
+    linear-gradient(180deg, #8ebdf4 0%, #7bb3ea 30%, #84c0ea 62%, #a2d2ee 100%);
+}
+
+.scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.75) transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The wall: 1140px at most, centred in the panel; in a narrower panel the edge columns give way
+   first, then the middle ones, to 240px. The tiles past its top and bottom are cut off there,
+   those past its sides by the panel. Its rows are set inline from wall.js. */
+.wall {
+  display: grid;
+  grid-template-columns: minmax(0, 88px) repeat(3, minmax(240px, 300px)) minmax(0, 88px);
+  justify-content: center;
+  column-gap: 16px;
+  overflow-x: visible;
+  overflow-y: clip;
+}
+
+/* A section's tiles are the wall's own grid items. */
+.section {
+  display: contents;
+}
+
+/* Frosted glass, and glass holding a white card 4px in */
+.glass,
+.inset {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-outer);
+  background: var(--glass);
+  backdrop-filter: blur(var(--blur));
+  -webkit-backdrop-filter: blur(var(--blur));
+}
+
+.inset {
+  padding: 3px;
+}
+
+/* The empty glass's edge: white only, its strength running corner to corner — brightest at the
+   top right, faint through the middle, lit a little again at the bottom left. Drawn over the
+   (now clear) 1px border by a layer cut to a ring with a mask, since the glass itself is clear. */
+.empty {
+  position: relative;
+  border-color: transparent;
+}
+
+.empty::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    225deg,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.32) 35%,
+    rgb(255 255 255 / 0.12) 62%,
+    rgb(255 255 255 / 0.48) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.anchor {
+  scroll-margin-top: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px;
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+}
+
+/* A project's card that opens its case study (GlassPortfolio.jsx: ProjectCard) */
+.cardLink {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The hero: the one blue card, saturated where the words are, lighter to its right */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: #fff;
+  scroll-margin-top: 72px; /* to the wall's top */
+}
+
+/* The hero's blue, which Personal projects' card for what's still to come has too (.soon) */
+.hero,
+.soon {
+  /* Every layer eases out over a long way, with no edge to it: the lights fall off in steps that
+     slow as they go (not straight, which leaves a rim), the sheen is broad, and the blue lightens
+     over the card's right half rather than its last eighth. */
+  background:
+    /* A soft light up from the bottom right corner */
+    radial-gradient(
+      52% 68% at 100% 100%,
+      rgb(238 247 255 / 0.78) 0%,
+      rgb(234 245 255 / 0.6) 20%,
+      rgb(230 243 255 / 0.38) 40%,
+      rgb(228 242 255 / 0.18) 60%,
+      rgb(228 242 255 / 0.05) 80%,
+      rgb(228 242 255 / 0) 100%
+    ),
+    /* A paler blue down from the top right */
+    radial-gradient(
+      42% 52% at 100% 0%,
+      rgb(170 214 253 / 0.8) 0%,
+      rgb(170 214 253 / 0.5) 30%,
+      rgb(170 214 253 / 0.2) 65%,
+      rgb(170 214 253 / 0) 100%
+    ),
+    /* A broad, faint sheen across */
+    linear-gradient(115deg, rgb(255 255 255 / 0) 20%, rgb(255 255 255 / 0.06) 50%, rgb(255 255 255 / 0) 80%),
+    linear-gradient(90deg, #0a6ad8 0%, #0b72e6 45%, #2a8af0 70%, #5aaaf7 87%, #8cc8ff 100%);
+}
+
+/* Personal projects' card for what's still to come (GlassPortfolio.jsx: SoonCard): its words at
+   the top left, white, as the hero's title. As the hero, it is the whole tile, no glass round it,
+   and has the hero's corners. */
+.soon {
+  padding: 28px;
+  border-radius: var(--radius);
+  color: #fff;
+}
+
+/* Its words a size down from the hero's title */
+.soon .title {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.companiesLabel {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #d6eaff;
+  opacity: 0.64;
+}
+
+.title {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* To the end of the wall's second middle column. The hero is three columns and two 16px gutters
+   wide, 28px of padding each side: two columns and a gutter, less the padding, comes to two
+   thirds of its inside, and 4px. */
+.bio {
+  max-width: calc(200% / 3 + 4px);
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.01em;
+  opacity: 0.64;
+}
+
+/* The client logos: a row running the card's full width (out past its 28px padding), faded at
+   both ends; where motion is reduced (the ticker still), wrapped within the padding instead. */
+.logos {
+  --ticker-gap: 44px;
+  margin: 16px -28px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.logos:not([data-running]) {
+  margin-inline: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.logos:not([data-running]) .logoGroup {
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.logoSlot {
+  display: flex;
+  flex: none;
+}
+
+/* Each logo is its white artwork (all in the same 90-unit-tall box, Hero/logos.js, so all at one
+   height) used as a mask over polished glass, solid (no shadow, nothing see-through): white along
+   the marks' top, a sheen ending in a crisp horizon midway, an icy blue below it, lighter again
+   at their bottom edge. (The marks fill about the middle half of the box: the stops are set to
+   that.) */
+.logo {
+  flex: none;
+  height: 32px;
+  background: linear-gradient(180deg, #fff 22%, #f3f9ff 48%, #cfe5ff 52%, #d8eaff 66%, #eef6ff 78%);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+  opacity: 0.56;
+}
+
+/* Pictures (placeholders) and captions */
+
+.picture {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: calc(8px * var(--k));
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  color: rgb(255 255 255 / 0.9);
+}
+
+.picture[data-ink='dark'] {
+  color: #5f6b7a;
+}
+
+/* A picture's image, filling it from the top (a screen's top bar, a face). */
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+}
+
+.year {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 8px;
+  border-radius: calc(6px * var(--k));
+  background: rgb(15 17 21 / 0.35);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+  color: #fff;
+}
+
+.kicker {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.cardText {
+  padding: 14px 8px 6px;
+}
+
+.cardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.cardMeta + .cardTitle {
+  margin-top: 8px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+}
+
+/* A section's heading tile and the button tile beside it */
+
+.head {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  min-height: 88px;
+  padding: 0 20px;
+}
+
+.iconBox {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: calc(12px * var(--k));
+  background: var(--ground);
+}
+
+.headTitle {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+}
+
+.headText {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+/* A testimonial: the quote at the top, who said it at the bottom */
+
+.quote {
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+}
+
+.quoteText {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.01em;
+  color: var(--body);
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.personPhoto {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.personName {
+  display: block;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.personName:hover {
+  text-decoration: underline;
+}
+
+.personRole {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+/* Footer */
+
+.footer {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 24px;
+  min-height: 48px;
+  padding: 0 20px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.01em;
+}
+
+.footerItem {
+  color: var(--muted);
+}
+
+.footerValue {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.footerDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #c9ced6;
+}
+
+/* The reveal (useReveal.js): a tile waits, unseen, until it comes into the panel; then it pops,
+   growing from the centre of its top edge. Faded in on the same curve, so it is fully there early,
+   while it still grows. It waits at full size: shrunk, a tile cut off by the wall's top (only its
+   foot showing) would sit wholly out of view and never be seen to come in. It is small from the
+   moment it is let in (the animation's fill), through its delay. */
+@media (prefers-reduced-motion: no-preference) {
+  .tile[data-reveal] {
+    transform-origin: 50% 0;
+  }
+
+  .tile[data-reveal='wait'] {
+    opacity: 0;
+  }
+
+  .tile[data-reveal='in'] {
+    animation: reveal var(--reveal-duration) var(--reveal-ease) var(--reveal-delay, 0ms) both;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(var(--reveal-from));
+  }
+}
+
+/* Where the wall's three middle columns no longer fit (a window under 1080px): one column of
+   content tiles. The placements are inline (wall.js), hence !important. */
+@media (max-width: 1080px) {
+  /* No columns to line up with: a comfortable measure */
+  .bio {
+    max-width: 440px;
+  }
+
+  .wall {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none !important;
+    row-gap: 12px;
+    padding: 12px;
+    overflow: visible;
+  }
+
+  .tile {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    align-self: stretch !important;
+    justify-self: stretch !important;
+  }
+
+  .empty {
+    display: none;
+  }
+
+  /* A screenshot at its own shape (the screens' 1512 × 902), whatever the column's width */
+  .thumb:has(.image) {
+    height: auto !important;
+    aspect-ratio: 1512 / 902;
+  }
+
+  /* Personal projects' card for what's still to come: square, as on the wall */
+  .soon {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+/* Phones: the sidebar above, the panel below it. */
+@media (max-width: 760px) {
+  .page {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  .side {
+    width: auto;
+    height: auto;
+    padding: 24px 20px;
+  }
+
+  .spacer {
+    flex: none;
+    height: 24px;
+    min-height: 0;
+  }
+
+  .panel {
+    flex: none;
+    height: 85vh;
+  }
+}
+
+/* Too narrow for the footer's items on one line: one above the other, without the dot */
+@media (max-width: 480px) {
+  .footer {
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 20px;
+  }
+
+  .footerDot {
+    display: none;
+  }
+}

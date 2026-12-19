@@ -1,0 +1,28 @@
+/* The screen, whole: its wrapper takes its shape. A ring round the outside of the card,
+   following its corners, comes in while a pointer is over it (every screen, with a case study
+   or not yet) and with the keyboard's focus (as the case study closes, the focus is back
+   here). Its colour is --ring, so that what's inside can wear it too. */
+.screen {
+  display: block;
+  border-radius: var(--frame-radius);
+  outline: var(--focus-ring);
+  outline-color: var(--ring, transparent);
+  outline-offset: var(--focus-offset);
+  transition: outline-color 200ms ease-out;
+}
+
+.link:focus-visible {
+  --ring: var(--cyan);
+}
+
+@media (hover: hover) {
+  .screen:hover {
+    --ring: var(--cyan);
+  }
+}
+
+/* A pair of phones (ScreenCard.jsx): not round the room they stand in, but round each phone,
+   which takes --ring from here (ScreenCard.module.css). */
+.screen:has([data-phones]) {
+  outline-color: transparent;
+}

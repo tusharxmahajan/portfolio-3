@@ -1,0 +1,230 @@
+/*
+ * The meeting scheduler card (SchedulerCard.jsx): 376 × 334, white, its content 20px in. The
+ * timeline's rules and its last event run to the card's right edge, which cuts them off.
+ */
+
+.card {
+  /* Colour */
+  --surface: #fff;
+  --text: #101010;
+  --edge: #d8e3ed; /* thin blue-grey */
+  --rule: #e7e9ec;
+  --hour: #c9ced2;
+  --event-text: #fff;
+
+  /* Surface */
+  --radius: 18px;
+  --border: 1px;
+
+  /* Type */
+  --title-size: 22px;
+  --title-lh: 28px;
+  --hour-size: 13px;
+  --hour-lh: 16px;
+  --label-size: 14px;
+  --label-lh: 20px;
+  --badge-size: 12px;
+  --badge-lh: 16px;
+
+  /* Size and spacing */
+  --width: 376px;
+  --height: 334px;
+  --pad: 20px; /* from the card's outer edge, its border included */
+  --button: 36px;
+  --timeline-top: 20px; /* the header → the first hour */
+  --hour-width: 40px; /* "12:00" is 37px */
+  --hour-gap: 8px; /* the hour → its rule */
+  --gutter: calc(var(--hour-width) + var(--hour-gap)); /* the slots' titles and events start under the rule */
+  --title-top: 10px; /* the rule → the slot's title */
+  --events-top: 8px;
+  --events-gap: 8px;
+  --event-height: 36px;
+  --event-pad: 7px; /* so the portraits and the count sit concentric with its round ends */
+  --event-inner-gap: 8px;
+  --held-pad: 3px; /* the dashed slot round the event */
+  --portrait: 22px;
+  --portrait-overlap: 10px;
+  --portrait-ring: 1.5px;
+
+  display: flex;
+  flex-direction: column;
+  width: var(--width);
+  height: var(--height);
+  padding: calc(var(--pad) - var(--border));
+  overflow: hidden;
+  border: var(--border) solid var(--edge);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-restrained);
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--button);
+}
+
+.title {
+  font-size: var(--title-size);
+  font-weight: 500;
+  line-height: var(--title-lh);
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  width: var(--button);
+  height: var(--button);
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+}
+
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.add:focus-visible {
+  outline: 2px solid #5bacec;
+  outline-offset: 2px;
+}
+
+/* ---------- Timeline ---------- */
+
+/* Its last hour on the card's bottom padding; the slots evenly apart above it. */
+.timeline {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: var(--timeline-top);
+}
+
+/* The hour, and its rule out to the card's edge. */
+.hour {
+  display: flex;
+  align-items: center;
+  gap: var(--hour-gap);
+  margin-right: calc(var(--pad) * -1);
+  font-size: var(--hour-size);
+  line-height: var(--hour-lh);
+  font-variant-numeric: tabular-nums;
+  color: var(--hour);
+}
+
+.hourLabel {
+  flex: none;
+  width: var(--hour-width);
+}
+
+.hour::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.slotTitle {
+  margin-top: var(--title-top);
+  margin-left: var(--gutter);
+  font-size: var(--label-size);
+  font-weight: 500;
+  line-height: var(--label-lh);
+}
+
+.events {
+  display: flex;
+  align-items: center;
+  gap: var(--events-gap);
+  margin-top: var(--events-top);
+  margin-left: var(--gutter);
+}
+
+/* ---------- Events ---------- */
+
+[data-tone='purple'] {
+  --tone: #6e61f7;
+  --tone-light: #8c82fa;
+}
+
+[data-tone='teal'] {
+  --tone: #54c7cc;
+  --tone-light: #76d6da;
+}
+
+[data-tone='blue'] {
+  --tone: #5bacec;
+  --tone-light: #7dbff1;
+}
+
+.held {
+  flex: none;
+  padding: var(--held-pad);
+  border: 1px dashed color-mix(in srgb, var(--tone) 55%, transparent);
+  border-radius: calc(var(--event-height) / 2 + var(--held-pad) + 1px);
+  background: color-mix(in srgb, var(--tone) 6%, transparent);
+}
+
+.event {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--event-inner-gap);
+  height: var(--event-height);
+  padding: 0 var(--event-pad);
+  border-radius: calc(var(--event-height) / 2);
+  font-size: var(--label-size);
+  font-weight: 500;
+  line-height: var(--label-lh);
+  white-space: nowrap;
+  color: var(--event-text);
+  background: linear-gradient(120deg, var(--tone-light) 0%, var(--tone) 72%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+
+.people {
+  display: flex;
+}
+
+.portrait,
+.more {
+  --portrait-size: var(--portrait);
+  box-shadow: 0 0 0 var(--portrait-ring) rgb(255 255 255 / 0.9);
+}
+
+.people > * + * {
+  margin-left: calc(var(--portrait-overlap) * -1);
+}
+
+.more {
+  display: grid;
+  place-items: center;
+  width: var(--portrait);
+  height: var(--portrait);
+  border-radius: 50%;
+  font-size: var(--badge-size);
+  font-weight: 600;
+  line-height: var(--badge-lh);
+  background: color-mix(in srgb, var(--tone) 70%, #fff);
+}
+
+.count {
+  display: grid;
+  place-items: center;
+  min-width: var(--portrait);
+  height: var(--portrait);
+  padding: 0 7px;
+  border-radius: calc(var(--portrait) / 2);
+  font-size: var(--badge-size);
+  font-weight: 600;
+  line-height: var(--badge-lh);
+  color: var(--tone);
+  background: var(--event-text);
+}

@@ -1,0 +1,89 @@
+/* The arrow down at the bottom of the first screen (ScrollCue.jsx): placed by Hero.module.css. */
+
+.cue {
+  --cue-cycle: 2.4s; /* one run of the light down through the chevrons */
+  --cue-lit: 0.72; /* how strong they are at their brightest, and at their faintest */
+  --cue-dim: 0.4;
+  --cue-drop: var(--space-8); /* how far they move */
+  --cue-lag: 0.25s; /* how long the lower one follows after the upper */
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--space-8);
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+/* Scrolled: fades out, then out of reach too. (Over the intro's own opacity, should the page be
+   scrolled before that has shown it.) */
+.cue[data-hidden] {
+  opacity: 0 !important;
+  visibility: hidden;
+  transition:
+    opacity 0.4s ease-out,
+    visibility 0s 0.4s;
+}
+
+.cue[data-hidden] .chevron {
+  animation-play-state: paused;
+}
+
+/* Easier to tap: 4px more all round, 44px in all. */
+.cue::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-4));
+}
+
+.cue:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: var(--space-4);
+}
+
+.chevron {
+  display: block;
+  opacity: var(--cue-lit);
+}
+
+/* The hero gradient's own light blues: deeper along the arms, its cyan at the tip; the lower
+   chevron, the nearer, a step deeper than the upper. */
+.upper {
+  --arm: rgb(0 150 199);
+  --tip: rgb(72 202 228);
+}
+
+.lower {
+  --arm: rgb(0 119 182);
+  --tip: rgb(0 180 216);
+}
+
+/* Running down: the upper chevron brightens as it drops into place, and the lower one follows
+   it, --cue-lag behind, so they close up on the way down and open out on the way back. (Each is
+   its own svg, so it's moved without being drawn again.) */
+@media (prefers-reduced-motion: no-preference) {
+  .chevron {
+    animation: cue-run var(--cue-cycle) ease-in-out infinite;
+  }
+
+  .lower {
+    animation-delay: calc(var(--cue-lag) - var(--cue-cycle)); /* behind, but already running */
+  }
+}
+
+@keyframes cue-run {
+  0%,
+  100% {
+    opacity: var(--cue-dim);
+    transform: translateY(calc(-1 * var(--cue-drop)));
+  }
+  50% {
+    opacity: var(--cue-lit);
+    transform: none;
+  }
+}
