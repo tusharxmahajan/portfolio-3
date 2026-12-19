@@ -83,8 +83,10 @@
   background:
     url('../../glass/grain.svg') 0 0 / 160px 160px,
     rgb(255 255 255 / 0.16);
-  backdrop-filter: blur(24px);
+  /* The prefixed one first: after the standard one, the build's minifier keeps only it, and
+     Chrome, which reads only the standard one, shows no blur. */
   -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
 }
 
 /* A blue accent from the top and bottom edges (the bottom's behind the chapter bar): strongest
