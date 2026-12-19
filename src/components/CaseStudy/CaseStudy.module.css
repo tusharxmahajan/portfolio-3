@@ -19,7 +19,7 @@
   --bottom-bar: calc(var(--bar-height) + 2 * var(--space-24)); /* the chapters, with room around */
 
   /* Colour */
-  --soft: #e0effc; /* the bar's: a pale sky blue */
+  --soft: #e6f4fa; /* the light blue of an empty project screen (--shot-bg, Projects.module.css) */
   --bar-text: rgb(3 4 94 / 0.72);
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -70,51 +70,64 @@
   }
 }
 
-/* Behind the slides: plain white, edge to edge. */
+/* E6 · Glass edges: frosted cyan along the top and bottom edges; the middle stays white. */
 .backdrop {
   position: absolute;
   inset: 0;
-  background: var(--color-white);
-}
-
-/* Over the glass page (CaseStudy.jsx: glass): glass as its empty tiles are, a white veil and
-   their grain (src/glass), a touch whiter here, and the page frosted under it. */
-.glass .backdrop {
   background:
-    url('../../glass/grain.svg') 0 0 / 160px 160px,
-    rgb(255 255 255 / 0.16);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+    /* top band: #caf0f8 into #e6f4fa, clear by 120px */
+    linear-gradient(
+      to bottom,
+      rgb(202 240 248 / 0.75) 0,
+      rgb(230 244 250 / 0.4) 56px,
+      rgb(255 255 255 / 0) 120px
+    ),
+    /* bottom band, a little stronger: #90e0ef into #caf0f8, clear by 170px */
+    linear-gradient(
+      to top,
+      rgb(144 224 239 / 0.55) 0,
+      rgb(202 240 248 / 0.35) 72px,
+      rgb(255 255 255 / 0) 170px
+    ),
+    var(--color-white);
 }
 
-/* A blue accent from the top and bottom edges (the bottom's behind the chapter bar): strongest
-   at the edge, and easing out in steps that slow as they go, so it ends without a line. */
+/* The rims: 1px cyan (#00b4d8) lines that fade out towards the sides. Side by side only. */
 .backdrop::before,
 .backdrop::after {
   content: '';
   position: absolute;
   inset-inline: 0;
-  height: 240px;
+  height: 1px;
+  display: none;
   background: linear-gradient(
-    var(--from-edge),
-    rgb(16 106 226 / 0.42) 0%,
-    rgb(40 130 234 / 0.27) 22%,
-    rgb(70 154 240 / 0.14) 45%,
-    rgb(100 174 245 / 0.055) 68%,
-    rgb(120 188 247 / 0.012) 88%,
-    rgb(120 188 247 / 0) 100%
+    90deg,
+    rgb(0 180 216 / 0),
+    rgb(0 180 216 / var(--rim-alpha)) 30%,
+    rgb(0 180 216 / var(--rim-alpha)) 70%,
+    rgb(0 180 216 / 0)
   );
   pointer-events: none;
 }
 
-.backdrop::before {
-  --from-edge: to bottom;
-  top: 0;
-}
+@media (min-width: 1024px) and (min-height: 640px) {
+  .backdrop::before,
+  .backdrop::after {
+    display: block;
+  }
 
-.backdrop::after {
-  --from-edge: to top;
-  bottom: 0;
+  /* 56px down from the top. */
+  .backdrop::before {
+    --rim-alpha: 0.45;
+    top: var(--top-bar);
+  }
+
+  /* 56px up from the bottom, but never nearer than 16px under the chapter bar
+     (on short screens --bar-gap shrinks) and never off the screen. */
+  .backdrop::after {
+    --rim-alpha: 0.5;
+    bottom: clamp(8px, calc(var(--bar-gap) - 16px), 56px);
+  }
 }
 
 /* ---------- Slides ---------- */

@@ -87,12 +87,8 @@ function Chapters({ chapters, current, onGo }) {
  *
  * It's a dialog: the page behind is out of reach (and unpainted) while it's open. Escape, the
  * close button and the browser's Back all close it.
- *
- * `glass`: its backdrop is frosted glass, as the glass page's empty tiles, the page showing
- * through it, blurred; so that page stays painted under it, marked `data-covered` once the
- * case study is in, for it to still what moves (each frame of it would redraw the blur).
  */
-export default function CaseStudy({ slug, study, fromPage, closing, onClose, onClosed, glass = false }) {
+export default function CaseStudy({ slug, study, fromPage, closing, onClose, onClosed }) {
   const { title, slides } = study
   const titleId = useId()
   const sideBySide = useSideBySide()
@@ -173,8 +169,7 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
     scroller.current.focus({ preventScroll: true })
 
     let live = true
-    const cover = () =>
-      live && behind.forEach((el) => (glass ? (el.dataset.covered = '') : (el.style.visibility = 'hidden')))
+    const cover = () => live && behind.forEach((el) => (el.style.visibility = 'hidden'))
     const entrance = reducedMotion() ? null : playIn(parts(), screen)
     if (entrance) entrance.done.then(cover)
     else cover()
@@ -188,10 +183,9 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
       behind.forEach((el) => {
         el.inert = false
         el.style.visibility = ''
-        delete el.dataset.covered
       })
     }
-  }, [closing, fromPage, glass, parts, slug, title])
+  }, [closing, fromPage, parts, slug, title])
 
   useLayoutEffect(() => {
     if (!closing) return
@@ -340,7 +334,7 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
   return (
     <div
       ref={root}
-      className={`${styles.overlay} ${glass ? styles.glass : ''}`}
+      className={styles.overlay}
       role="dialog"
       aria-modal="true"
       data-lenis-prevent

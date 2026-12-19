@@ -7,8 +7,7 @@ import GlassPortfolio from './GlassPortfolio.jsx'
  * The home page: the glass page, and a project's case study over it once its card is clicked
  * (GlassPortfolio.jsx: ProjectCard), or when the page is loaded at its address (/work/<slug>).
  * The two sit side by side in #root, as the case study wants: it holds still, and covers, what's
- * beside it, here through glass (the page frosted under it). Every click on either makes the
- * portfolio's soft click (useClickSound.js).
+ * beside it. Every click on either makes the portfolio's soft click (useClickSound.js).
  */
 export default function Home() {
   useClickSound()
@@ -27,7 +26,6 @@ export default function Home() {
           closing={opened.closing}
           onClose={caseStudy.close}
           onClosed={caseStudy.closed}
-          glass
         />
       )}
     </OpenCaseStudy>

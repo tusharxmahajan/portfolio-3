@@ -12,7 +12,7 @@ import { EMPTY_TILES, HEAD_HEIGHT, ROW, SPOTS, WALL_HEIGHT, place } from './wall
 /*
  * A private study, in the glass-tiles look, of ayaneshu.com's home page layout, with Tushar's
  * content (content.js). On the left, the sidebar, light. On the right, a panel whose gradient
- * stays still while a wall of glass tiles scrolls over it; the sections sit in the tiles, empty
+ * stays still while a wall of frosted tiles scrolls over it; the sections sit in the tiles, empty
  * glass around them.
  *
  * The home page (/, from the root index.html); the portfolio it replaced is at /classic/.
