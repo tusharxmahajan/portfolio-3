@@ -6,7 +6,7 @@
  */
 
 .page {
-  /* Colour: cool, a pale ground; the panel's blue under frosted glass */
+  /* Colour: cool, a pale ground; the panel's blue under glass */
   --ground: #f3f6fb;
   --ink: #0f1115;
   --muted: #5f6673;
@@ -18,9 +18,8 @@
   --new-ground: #ddf5e9;
 
   /* Glass */
-  --glass: rgb(255 255 255 / 0.15);
+  --glass: rgb(255 255 255 / 0.13);
   --glass-edge: rgb(255 255 255 / 0.5);
-  --blur: 30px;
   /* Corners: every radius goes through --k. Where squircle corners work (iOS-style smoothing,
      at its fullest), --k is 2: a squircle of twice the radius curves over the same stretch as
      100% smoothing in Figma does, and keeps about the same depth at its middle (below). */
@@ -280,14 +279,17 @@
   display: contents;
 }
 
-/* Frosted glass, and glass holding a white card 4px in */
+/* Glass, and glass holding a white card 4px in. A white veil, not a backdrop blur: behind the
+   tiles is only the panel's soft gradient, which a blur leaves looking the same, and blurring
+   some forty tiles anew on every frame made scrolling lag. A light grain over it (grain.svg),
+   tiled: an image, drawn with the tile, so it costs nothing as the wall scrolls. */
 .glass,
 .inset {
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius-outer);
-  background: var(--glass);
-  backdrop-filter: blur(var(--blur));
-  -webkit-backdrop-filter: blur(var(--blur));
+  background:
+    url('./grain.svg') 0 0 / 160px 160px,
+    var(--glass);
 }
 
 .inset {
@@ -440,6 +442,12 @@
   margin: 16px -28px 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* Under a case study's frosted glass (CaseStudy.jsx marks the page data-covered once it is in):
+   the logos, a faint blur there anyway, are put away, so the blur needn't be redrawn as they move. */
+.page[data-covered] .logos {
+  visibility: hidden;
 }
 
 .logos:not([data-running]) {
@@ -640,9 +648,10 @@
   color: var(--muted);
 }
 
-/* Footer */
+/* Footer: its words straight on the glass, white, no card under them */
 
 .footer {
+  background: none;
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
@@ -656,19 +665,21 @@
 }
 
 .footerItem {
-  color: var(--muted);
+  font-weight: 500;
+  color: #fff;
 }
 
+/* A step bolder than the words round it */
 .footerValue {
-  font-weight: 500;
-  color: var(--ink);
+  font-weight: 600;
+  color: #fff;
 }
 
 .footerDot {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #c9ced6;
+  background: rgb(255 255 255 / 0.64);
 }
 
 /* The reveal (useReveal.js): a tile waits, unseen, until it comes into the panel; then it pops,
