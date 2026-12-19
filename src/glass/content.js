@@ -29,7 +29,6 @@ export const NAV = [
   { id: 'work', label: 'Work', icon: 'briefcase' },
   { id: 'gallery', label: 'Personal projects', icon: 'squares' },
   { id: 'words', label: 'What they say', icon: 'quotes' },
-  { id: 'resume', label: 'Resume', icon: 'file', href: RESUME },
 ]
 
 export const SOCIALS = [
@@ -38,11 +37,12 @@ export const SOCIALS = [
   { label: 'Resume', href: RESUME, icon: 'readcv' },
 ]
 
-// The sidebar's pills, above the place: one icon each.
+// The sidebar's pills, above the place: one icon each, the resume's last.
 export const PROFILES = [
   { label: 'LinkedIn', href: LINKEDIN, icon: 'linkedin' },
   { label: 'Instagram', href: INSTAGRAM, icon: 'instagram' },
   { label: 'Twitter', href: TWITTER, icon: 'x' },
+  { label: 'Resume', href: RESUME, icon: 'readcv' },
 ]
 
 // Where I am, and its time zone: the sidebar shows the place and the time there.

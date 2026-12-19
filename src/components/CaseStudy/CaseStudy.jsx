@@ -13,6 +13,10 @@ const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const DRAG_FROM = 4 // px the pointer moves before it's a drag
 const AT_START = 40 // px from the first slide that still counts as being on it
 const GUIDE_AFTER = OPENING + 1000 // ms until the guide, the first time: a second on the open slide
+// The row's glide from slide to slide (goTo): a spring, critically damped, so that it sets off
+// gently, gathers speed and eases into place without going past it.
+const SPRING = 9 // its stiffness, per second: on the next slide in about 0.75s
+const LANDED = 0.5 // px from its place, and px a frame, near enough to stop
 
 const reducedMotion = () => window.matchMedia(REDUCED_MOTION).matches
 
@@ -137,10 +141,58 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
     [frames, sideBySide],
   )
 
+  // To a slide (the arrow keys, the chapters): the row glides there on its spring, not jumps. A
+  // new one taken mid-way turns it to that one at the speed it has, with no stop between; and
+  // anything the reader does to the row (the wheel, a drag, a touch) stops it. With reduced
+  // motion, a jump.
+  const onSlide = useRef(0) // the slide it's on (below)
+  const glide = useRef(null) // { to: the slide it's going to, end: its place, frame }
+  const stopGlide = useCallback(() => {
+    if (glide.current) cancelAnimationFrame(glide.current.frame)
+    glide.current = null
+  }, [])
+
   const goTo = useCallback(
     (i) => {
+      const el = scroller.current
       const to = Math.min(Math.max(i, 0), slides.length - 1)
-      scroller.current.scrollTo({ [sideBySide ? 'left' : 'top']: positionOf(to) })
+      const axis = sideBySide ? 'scrollLeft' : 'scrollTop'
+      const most = sideBySide ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight
+      const end = Math.min(Math.max(positionOf(to), 0), most)
+      if (glide.current) {
+        Object.assign(glide.current, { to, end })
+        return
+      }
+      if (reducedMotion() || Math.abs(end - el[axis]) < 1) {
+        el[axis] = end
+        return
+      }
+      // Kept here, not read back from the row, which rounds where it is to the screen's pixels.
+      let at = el[axis]
+      let speed = 0 // px a second
+      // On the frames' clock, which the steps' times are on: a key or a click is taken at the start
+      // of a frame, and its first step can be timed from before it, by performance.now().
+      let last = document.timeline?.currentTime ?? performance.now()
+      const step = (now) => {
+        const g = glide.current
+        const dt = Math.min(Math.max(now - last, 0) / 1000, 1 / 30) // never back; a late frame, no leap
+        last = now
+        // The spring's own motion over dt, worked out exactly, so it's the same at any frame rate.
+        const off = at - g.end
+        const pull = speed + SPRING * off
+        const decay = Math.exp(-SPRING * dt)
+        const offNext = (off + pull * dt) * decay
+        speed = (pull - SPRING * (off + pull * dt)) * decay
+        at = g.end + offNext
+        if (Math.abs(offNext) < LANDED && Math.abs(speed * dt) < LANDED) {
+          el[axis] = g.end
+          glide.current = null
+          return
+        }
+        el[axis] = at
+        g.frame = requestAnimationFrame(step)
+      }
+      glide.current = { to, end, frame: requestAnimationFrame(step) }
     },
     [positionOf, sideBySide, slides.length],
   )
@@ -228,18 +280,31 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
     return () => el.removeEventListener('wheel', onWheel)
   }, [sideBySide])
 
-  // Changing between the two layouts (or the window's size) keeps the slide it was on.
-  const onSlide = useRef(0)
+  // The wheel, a drag or a touch takes the row from a glide still going; and none outlives it.
+  useEffect(() => {
+    const el = scroller.current
+    const events = ['wheel', 'pointerdown', 'touchstart']
+    events.forEach((type) => el.addEventListener(type, stopGlide, { passive: true }))
+    return () => {
+      events.forEach((type) => el.removeEventListener(type, stopGlide))
+      stopGlide()
+    }
+  }, [stopGlide])
+
+  // Changing between the two layouts (or the window's size) keeps the slide it was on, or the
+  // one it was gliding to.
   useLayoutEffect(() => {
     const keep = () => {
-      if (onSlide.current === 0) return
+      const at = glide.current?.to ?? onSlide.current
+      stopGlide()
+      if (at === 0) return
       const el = scroller.current
-      el[sideBySide ? 'scrollLeft' : 'scrollTop'] = positionOf(onSlide.current)
+      el[sideBySide ? 'scrollLeft' : 'scrollTop'] = positionOf(at)
     }
     keep()
     window.addEventListener('resize', keep)
     return () => window.removeEventListener('resize', keep)
-  }, [positionOf, sideBySide])
+  }, [positionOf, sideBySide, stopGlide])
 
   // Which slide it's on: side by side the one nearest the middle, stacked the last one to have
   // come 40% of the way up.
@@ -291,7 +356,9 @@ export default function CaseStudy({ slug, study, fromPage, closing, onClose, onC
     if (closing) return
     const onKey = (e) => {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
-      const from = onSlide.current
+      // Pressed again mid-glide, on from where it's going; held down, from where it is, so that
+      // the row travels on steadily rather than running away ahead.
+      const from = e.repeat ? onSlide.current : (glide.current?.to ?? onSlide.current)
       const go = (i) => {
         e.preventDefault()
         goTo(i)

@@ -1,6 +1,6 @@
 /*
- * The glass page (GlassPortfolio.jsx), laid out for a 1440 × 900 window: the sidebar 240px wide;
- * the panel the rest of the window, edge to edge (1200 × 900). The panel's gradient stays still;
+ * The glass page (GlassPortfolio.jsx), laid out for a 1440 × 900 window: the sidebar 248px wide;
+ * the panel the rest of the window, edge to edge (1192 × 900). The panel's gradient stays still;
  * only the wall of tiles inside it scrolls (wall.js places them). In a window under 1080px the
  * wall becomes one column of its content tiles; under 760px the sidebar sits above the panel.
  */
@@ -65,7 +65,8 @@
   .page .avatar img,
   .page .personPhoto,
   .page .footerDot,
-  .page .pill {
+  .page .pill,
+  .page .navItem {
     corner-shape: round;
   }
 }
@@ -76,9 +77,9 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  width: 240px;
+  width: 248px;
   height: 100%;
-  padding: 32px 16px;
+  padding: 24px;
 }
 
 .profile {
@@ -131,7 +132,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .navItem {
@@ -141,7 +142,7 @@
   height: 41px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: calc(8px * var(--k));
+  border-radius: 999px; /* a pill, as the current one shows */
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0.01em;
@@ -153,10 +154,26 @@
   color: var(--ink);
 }
 
+/* The current one: /classic's raised white pill (ProjectMeta.module.css), as the social
+   circles below */
 .navItem[aria-current='page'] {
-  border-color: var(--line);
-  background: var(--ground);
-  color: var(--ink);
+  background: #fff;
+  box-shadow: var(--pill-shadow), inset 0 -4px 6px -2px rgb(72 202 228 / 0.28);
+  color: var(--color-navy);
+  font-weight: 500;
+}
+
+/* Its icon a step heavier too, as the words: a 20-unit line (of 256) for Phosphor's 16, so
+   1.25px at 16px. The drawn ones are lines; Phosphor's are outlines, filled, so 2 units more
+   of stroke round each edge. */
+.navItem[aria-current='page'] svg[fill='none'] {
+  stroke-width: 20;
+}
+
+.navItem[aria-current='page'] svg:not([fill='none']) path {
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linejoin: round;
 }
 
 .badge {
@@ -176,9 +193,9 @@
   min-height: 24px;
 }
 
-/* Where I am, and under it the time there, at the foot; in from the left as the menu is */
+/* Where I am, and under it the time there, at the foot; at the sidebar's left edge, as the photo */
 .place {
-  padding: 0 12px;
+  padding: 0;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.01em;
@@ -192,7 +209,7 @@
   display: flex;
   gap: 10px;
   margin: 0 0 16px;
-  padding: 0 12px;
+  padding: 0; /* at the sidebar's left edge, as the photo above */
   list-style: none;
 }
 

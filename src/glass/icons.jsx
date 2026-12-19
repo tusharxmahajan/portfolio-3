@@ -17,12 +17,11 @@ const PHOSPHOR = {
 }
 
 // The menu's own entries, drawn here in Phosphor's manner (its regular weight: 16 units of 256):
-// the gallery's squares, a speech bubble for what they say, a page for the resume.
+// the gallery's squares, a speech bubble for what they say.
 const DRAWN = {
   squares:
     'M48 40h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8Zm104 0h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8ZM48 144h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8v-56a8 8 0 0 1 8-8Zm104 0h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-56a8 8 0 0 1 8-8Z',
   quotes: 'M48 48h160a8 8 0 0 1 8 8v120a8 8 0 0 1-8 8H112l-40 32v-32H48a8 8 0 0 1-8-8V56a8 8 0 0 1 8-8ZM88 100h80M88 132h48',
-  file: 'M152 32H64a8 8 0 0 0-8 8v176a8 8 0 0 0 8 8h128a8 8 0 0 0 8-8V80ZM152 32v48h48M96 136h64M96 168h64',
 }
 
 export function NavIcon({ name, size = 16 }) {

@@ -78,15 +78,15 @@
 }
 
 /* Over the glass page (CaseStudy.jsx: glass): glass as its empty tiles are, a white veil and
-   their grain (src/glass), a touch whiter here, and the page frosted under it. */
+   their grain (src/glass), a lighter veil here, and the page softly frosted under it. */
 .glass .backdrop {
   background:
     url('../../glass/grain.svg') 0 0 / 160px 160px,
-    rgb(255 255 255 / 0.16);
+    rgb(255 255 255 / 0.08);
   /* The prefixed one first: after the standard one, the build's minifier keeps only it, and
      Chrome, which reads only the standard one, shows no blur. */
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 /* A blue accent from the top and bottom edges (the bottom's behind the chapter bar): strongest
@@ -99,11 +99,11 @@
   height: 240px;
   background: linear-gradient(
     var(--from-edge),
-    rgb(16 106 226 / 0.42) 0%,
-    rgb(40 130 234 / 0.27) 22%,
-    rgb(70 154 240 / 0.14) 45%,
-    rgb(100 174 245 / 0.055) 68%,
-    rgb(120 188 247 / 0.012) 88%,
+    rgb(36 128 232 / 0.36) 0%,
+    rgb(56 145 237 / 0.235) 22%,
+    rgb(81 163 242 / 0.125) 45%,
+    rgb(105 178 245 / 0.05) 68%,
+    rgb(120 188 247 / 0.011) 88%,
     rgb(120 188 247 / 0) 100%
   );
   pointer-events: none;
