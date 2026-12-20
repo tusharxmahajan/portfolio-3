@@ -3,7 +3,7 @@ import hotel from './images/hotel.webp'
 import resultsRow from './images/results-row.webp'
 import searchTop from './images/search-top.webp'
 import { Icon, Label, Mark, Slide, Tag } from './parts.jsx'
-import { at, cx, turn } from './place.js'
+import { at, cx } from './place.js'
 import s from './slides.module.css'
 
 /** A product screen on a slide, placed with at(). */
@@ -31,8 +31,8 @@ function Ring({ style, radius = 0 }) {
 function Points({ items, className }) {
   return (
     <ul className={className}>
-      {items.map(([label, heading, text], i) => (
-        <li key={heading} className={s.rise} style={turn(i + 1)}>
+      {items.map(([label, heading, text]) => (
+        <li key={heading}>
           {label && <Label>{label}</Label>}
           <h4>{heading}</h4>
           <p className={s.small}>{text}</p>
@@ -104,7 +104,7 @@ export function Strategy() {
         </div>
         <ol className={s.touchpoints}>
           {TOUCHPOINTS.map(([label, heading, text], i) => (
-            <li key={label} className={s.rise} style={turn(i + 1)}>
+            <li key={label}>
               <Mark>{i + 1}</Mark>
               <div>
                 <Label>{label}</Label>
@@ -193,7 +193,7 @@ export function Lifecycle() {
     <Slide title="The section needed a lifecycle, not just a place on the page.">
       <ol className={s.lifecycle}>
         {STAGES.map(([heading, question, picture], i) => (
-          <li key={heading} className={s.rise} style={turn(i + 1)}>
+          <li key={heading}>
             <div className={s.lfFrame} aria-hidden="true">
               <div className={s.lfBar} />
               <div className={s.lfChips} />
@@ -405,7 +405,7 @@ export function Together() {
           <h3 className={s.title}>Three touchpoints. One consistent discovery experience.</h3>
           <ol>
             {TOGETHER.map(([name, text], i) => (
-              <li key={name} className={s.rise} style={turn(i + 1)}>
+              <li key={name}>
                 <Mark>{i + 1}</Mark>
                 <div>
                   <h4>{name}</h4>

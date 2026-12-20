@@ -1,5 +1,4 @@
 import { Arrow, Icon, Label, Slide, Tag } from './parts.jsx'
-import { turn } from './place.js'
 import s from './slides.module.css'
 
 // A field of hotels, 16 across, none standing out: each digit a shade of slate.
@@ -69,7 +68,7 @@ function Promises({ from, to }) {
   return (
     <ul className={s.promises}>
       {PROMISES.slice(from, to).map(([icon, name, text], i) => (
-        <li key={name} className={s.rise} style={turn(from + i + 1)}>
+        <li key={name}>
           <span className={s.promiseIcon}>
             <Icon name={icon} />
           </span>

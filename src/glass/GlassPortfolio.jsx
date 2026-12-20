@@ -1,4 +1,4 @@
-import { Fragment, use, useEffect, useRef, useState } from 'react'
+import { Fragment, use, useCallback, useEffect, useRef, useState } from 'react'
 import { caseStudyPath, hasCaseStudy, loadCaseStudy } from '../case-studies/index.js'
 import { OpenCaseStudy } from '../components/CaseStudy/useCaseStudy.js'
 import Ticker from '../components/Ticker/Ticker.jsx'
@@ -21,13 +21,40 @@ import { EMPTY_TILES, HEAD_HEIGHT, ROW, SPOTS, WALL_HEIGHT, place } from './wall
 // The sections the sidebar follows, in order down the wall; 'home' is above them.
 const FOLLOWED = [WORK.id, GALLERY.id, WORDS.id]
 const FOLLOW_LINE = 240 // a section is current once its top is this close to the panel's top, px
+const SETTLED = 160 // ms without scrolling: the wall has reached a picked section
 
+// The section in view, for the menu; and `pick`, for a section picked there. While the wall
+// glides to a picked one, the menu holds it rather than step through each section it passes
+// (the glass behind the menu would stop and start at every one); following resumes once the
+// wall stops, or at once when the person scrolls it themselves.
 function useCurrentSection(scroller) {
   const [current, setCurrent] = useState('home')
+  const hold = useRef(null) // starts a hold (the effect's): the menu keeps a pick till the wall stops
   useEffect(() => {
     const panel = scroller.current
     let frame = 0
-    const follow = () => {
+    let held = false
+    let settle = 0
+    // The hold over, the menu shows what's in view: where the glide ended, or where the person's
+    // own scrolling has the wall, though it cut the glide short
+    const release = () => {
+      clearTimeout(settle)
+      held = false
+      follow()
+    }
+    // Each scroll while held puts the release off; none for SETTLED ms, and it comes. The first
+    // wait is longer, for the glide to start (or for a pick of where the wall already is).
+    const wait = (ms) => {
+      clearTimeout(settle)
+      settle = setTimeout(release, ms)
+    }
+    hold.current = () => {
+      cancelAnimationFrame(frame) // a follow already on its way would undo the pick
+      held = true
+      wait(SETTLED * 2)
+    }
+    function follow() {
+      if (held) return wait(SETTLED)
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const top = panel.getBoundingClientRect().top
@@ -39,13 +66,23 @@ function useCurrentSection(scroller) {
         setCurrent(next)
       })
     }
+    // The person scrolling the wall (wheel, touch, its scrollbar): the menu follows them again
+    const takeOver = ['wheel', 'touchstart', 'pointerdown']
     panel.addEventListener('scroll', follow, { passive: true })
+    takeOver.forEach((type) => panel.addEventListener(type, release, { passive: true }))
     return () => {
       panel.removeEventListener('scroll', follow)
+      takeOver.forEach((type) => panel.removeEventListener(type, release))
       cancelAnimationFrame(frame)
+      clearTimeout(settle)
+      hold.current = null
     }
   }, [scroller])
-  return [current, setCurrent]
+  const pick = useCallback((id) => {
+    hold.current?.()
+    setCurrent(id)
+  }, [])
+  return [current, pick]
 }
 
 // The time where I am (LOCATION), to the second, as "4:32:07 PM IST"; kept current, on the second.
@@ -102,6 +139,8 @@ function Place() {
 }
 
 function Sidebar({ current, onPick }) {
+  // Where the current one is in the menu, for the glass behind it (-1: none, as for a link out)
+  const at = NAV.findIndex(({ id, href }) => id === current && !href)
   return (
     <aside className={styles.side}>
       <a className={styles.profile} href="#home" onClick={() => onPick('home')}>
@@ -115,6 +154,7 @@ function Sidebar({ current, onPick }) {
       </a>
 
       <nav className={styles.nav} aria-label="Menu">
+        {at >= 0 && <span className={styles.navGlass} style={{ '--at': at }} aria-hidden="true" />}
         {NAV.map(({ id, label, icon, badge, href }) => (
           <a
             key={id}
@@ -310,13 +350,13 @@ function Section({ section, spot }) {
 
 export default function GlassPortfolio() {
   const scroller = useRef(null)
-  const [current, setCurrent] = useCurrentSection(scroller)
+  const [current, pick] = useCurrentSection(scroller)
   useReveal(scroller, styles.tile) // every tile on the wall pops in as it first comes into view
   useSmoothScroll(scroller) // Lenis, on the panel: the wall scrolls in it, not the window
 
   return (
     <div className={styles.page}>
-      <Sidebar current={current} onPick={setCurrent} />
+      <Sidebar current={current} onPick={pick} />
 
       <main className={styles.panel}>
         <div ref={scroller} className={styles.scroll}>

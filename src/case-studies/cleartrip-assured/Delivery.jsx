@@ -1,5 +1,5 @@
 import { Arrow, Slide } from './parts.jsx'
-import { cx, turn } from './place.js'
+import { cx } from './place.js'
 import s from './slides.module.css'
 
 function Team({ name, children, className }) {
@@ -57,12 +57,12 @@ export function Impact() {
   return (
     <Slide title="Making better business-travel choices easier to identify.">
       <div className={s.impact}>
-        <div className={s.rise} style={turn(1)}>
+        <div>
           <p className={s.figure}>89%</p>
           <h4>Selection rate</h4>
           <p className={s.lede}>Of all hotel bookings, 89% were Cleartrip Assured stays.</p>
         </div>
-        <div className={s.rise} style={turn(2)}>
+        <div>
           <p className={s.figure}>₹1.2 Cr</p>
           <h4>Saved in missed GST claims</h4>
           <p className={s.lede}>
@@ -83,13 +83,13 @@ export function Reflection() {
       title="Sometimes better discovery isn’t about showing people more. It’s about helping them decide less."
     >
       <ul className={s.beats}>
-        <li className={s.rise} style={turn(1)}>
+        <li>
           Cleartrip had the inventory.
         </li>
-        <li className={s.rise} style={turn(2)}>
+        <li>
           Business travellers had specific requirements.
         </li>
-        <li className={s.rise} style={turn(3)}>
+        <li>
           A curated experience connected the two, without rebuilding hotel discovery.
         </li>
       </ul>
