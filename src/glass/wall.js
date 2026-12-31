@@ -13,7 +13,7 @@
  * wall seems to carry on above and below.
  */
 
-export const WALL_HEIGHT = 2968
+export const WALL_HEIGHT = 3580
 export const ROW = 4
 export const HEAD_HEIGHT = 96 // a section's heading tile
 
@@ -39,8 +39,8 @@ export function place({ col, span = 1, top, height }) {
 }
 
 // A project card: two columns wide (616px), its screenshot 592 × 352 (the screens' 1512 × 902,
-// to the 4px grid), then its title, as much room above it as below.
-const PROJECT = { span: 2, height: 420 }
+// to the 4px grid), then room for two lines of title, as much room above them as below.
+const PROJECT = { span: 2, height: 444 }
 
 // A testimonial: one column, or two for a wide one.
 const QUOTE = { height: 304 }
@@ -59,72 +59,86 @@ export const SPOTS = {
     thumb: 352,
     places: [
       { ...PROJECT, col: 3, top: 464 },
-      { ...PROJECT, col: 2, top: 900 },
-      { ...PROJECT, col: 3, top: 1336 },
+      { ...PROJECT, col: 2, top: 924 },
+      { ...PROJECT, col: 3, top: 1384 },
     ],
   },
   // Personal projects: its heading, then a row a card tall, its one card (what's still to come) on
   // the left, empty glass beside it (EMPTY_TILES)
   personal: {
-    top: 1772,
-    places: [{ ...PIECE, col: 2, top: 1884 }],
+    top: 1844,
+    places: [{ ...PIECE, col: 2, top: 1956 }],
   },
-  // What they say, without a heading row, in two rows, a wide card and a narrow one in each: the
-  // first card (Lakshay's) wide on the left, the second (Farooq's) wide on the right, as the
-  // projects alternate; the third and fourth beside them.
+  // What they say: its heading, as Personal projects', then two rows, a wide card and a narrow
+  // one in each: the first card (Lakshay's) wide on the left, the second (Farooq's) wide on the
+  // right, as the projects alternate; the third and fourth beside them.
   creative: {
-    head: false,
+    top: 2272,
     places: [
-      { ...QUOTE, col: 2, span: 2, top: 2200 },
-      { ...QUOTE, col: 3, span: 2, top: 2520 },
-      { ...QUOTE, col: 4, top: 2200 },
-      { ...QUOTE, col: 2, top: 2520 },
+      { ...QUOTE, col: 2, span: 2, top: 2384 },
+      { ...QUOTE, col: 3, span: 2, top: 2704 },
+      { ...QUOTE, col: 4, top: 2384 },
+      { ...QUOTE, col: 2, top: 2704 },
     ],
   },
-  footer: { col: 2, span: 3, top: 2840, height: 64 },
+  // Things that make me happy & sharp: its heading, as the others', then a row of three, each a
+  // card in Personal projects' size, its picture above its name, as much room above that as below
+  happy: {
+    top: 3024,
+    cards: 3136,
+    cardHeight: PIECE.height,
+    thumb: 232,
+  },
+  footer: { col: 2, span: 3, top: 3452, height: 64 },
 }
 
 // The empty glass around them: the two edge columns, offset from each other and from the middle,
-// the column beside each project, beside Personal projects' heading and its card, and the middle
-// three's tiles running in from above and on below.
+// the column beside each project, beside Personal projects' heading and its card, beside What
+// they say's and Things that make me happy & sharp's headings, and the middle three's tiles
+// running in from above and on below.
 export const EMPTY_TILES = [
   { col: 1, top: -124, height: 300 },
   { col: 1, top: 192, height: 284 },
   { col: 1, top: 492, height: 300 },
-  { col: 1, top: 808, height: 268 },
-  { col: 1, top: 1092, height: 268 },
-  { col: 1, top: 1376, height: 268 },
-  { col: 1, top: 1660, height: 284 },
-  { col: 1, top: 1960, height: 300 },
-  { col: 1, top: 2276, height: 284 },
-  { col: 1, top: 2576, height: 300 },
-  { col: 1, top: 2892, height: 284 },
+  { col: 1, top: 808, height: 292 },
+  { col: 1, top: 1116, height: 292 },
+  { col: 1, top: 1424, height: 292 },
+  { col: 1, top: 1732, height: 284 },
+  { col: 1, top: 2032, height: 300 },
+  { col: 1, top: 2348, height: 340 },
+  { col: 1, top: 2704, height: 340 },
+  { col: 1, top: 3060, height: 300 },
+  { col: 1, top: 3376, height: 300 },
 
   { col: 5, top: -60, height: 300 },
   { col: 5, top: 256, height: 284 },
   { col: 5, top: 556, height: 300 },
-  { col: 5, top: 872, height: 268 },
-  { col: 5, top: 1156, height: 268 },
-  { col: 5, top: 1440, height: 268 },
-  { col: 5, top: 1724, height: 284 },
-  { col: 5, top: 2024, height: 300 },
-  { col: 5, top: 2340, height: 284 },
-  { col: 5, top: 2640, height: 268 },
-  { col: 5, top: 2924, height: 268 },
+  { col: 5, top: 872, height: 292 },
+  { col: 5, top: 1180, height: 292 },
+  { col: 5, top: 1488, height: 292 },
+  { col: 5, top: 1796, height: 284 },
+  { col: 5, top: 2096, height: 300 },
+  { col: 5, top: 2412, height: 340 },
+  { col: 5, top: 2768, height: 300 },
+  { col: 5, top: 3084, height: 268 },
+  { col: 5, top: 3368, height: 300 },
 
   // Beside the projects
-  { col: 2, top: 464, height: 420 },
-  { col: 4, top: 900, height: 420 },
-  { col: 2, top: 1336, height: 420 },
+  { col: 2, top: 464, height: 444 },
+  { col: 4, top: 924, height: 444 },
+  { col: 2, top: 1384, height: 444 },
   // Beside Personal projects' heading, and beside its card: placeholders, a card's size
-  { col: 4, top: 1772, height: 96 },
-  { col: 3, top: 1884, height: 300 },
-  { col: 4, top: 1884, height: 300 },
+  { col: 4, top: 1844, height: 96 },
+  { col: 3, top: 1956, height: 300 },
+  { col: 4, top: 1956, height: 300 },
+  // Beside What they say's heading, and beside Things that make me happy & sharp's
+  { col: 4, top: 2272, height: 96 },
+  { col: 4, top: 3024, height: 96 },
 
   { col: 2, top: -244, height: 300 },
   { col: 3, top: -244, height: 300 },
   { col: 4, top: -244, height: 300 },
-  { col: 2, top: 2920, height: 300 },
-  { col: 3, top: 2920, height: 300 },
-  { col: 4, top: 2920, height: 300 },
+  { col: 2, top: 3532, height: 300 },
+  { col: 3, top: 3532, height: 300 },
+  { col: 4, top: 3532, height: 300 },
 ]

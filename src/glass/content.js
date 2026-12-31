@@ -29,6 +29,7 @@ export const NAV = [
   { id: 'work', label: 'Work', icon: 'briefcase' },
   { id: 'gallery', label: 'Personal projects', icon: 'squares' },
   { id: 'words', label: 'What they say', icon: 'quotes' },
+  { id: 'happy', label: 'Happy & sharp', icon: 'smiley' }, // the section's title is too long for the menu
 ]
 
 export const SOCIALS = [
@@ -51,7 +52,7 @@ export const LOCATION = { place: 'Pune, MH', timeZone: 'Asia/Kolkata', zone: 'IS
 // The bio: the statement (About), then where I've worked and on what (the hero's text).
 export const HERO = {
   title: 'I design for humans & for machines',
-  bio: 'Product designer with a broader understanding of product management, frontend engineering & AI. 4 years across enterprise spends, finances & operations: B2B SaaS, heavy data and complex workflows.',
+  bio: 'Hands-on product designer with a broader understanding of product management, frontend engineering & AI. 4 years across enterprise spends, finances & operations: B2B SaaS, heavy data and complex workflows.',
   companiesLabel: 'work shipped for',
   logos: LOGOS, // all of them, in the portfolio's order
 }
@@ -79,15 +80,28 @@ export const GALLERY = {
   id: 'gallery',
   icon: 'squares',
   title: 'Personal projects',
-  text: 'Smaller pieces: spend cards, approval flows and mobile screens',
   cards: [{ id: 'coming-soon', title: 'Coming soon…', soon: true }],
 }
 
 // Four, as the portfolio's: on the wall, the first two wide (wall.js, SPOTS.creative).
 export const WORDS = {
   id: 'words',
-  title: 'What they say', // the section's name to a screen reader; there is no heading row
+  icon: 'quotes',
+  title: 'What they say',
   cards: TESTIMONIALS.map((person) => ({ id: person.name, ...person })),
+}
+
+// Things that make me happy & sharp: a row of three, each a picture and its name. Until a card
+// has a photo (`src`, an imported image, and its `alt`), the tint shows with `picture` on it.
+export const HAPPY = {
+  id: 'happy',
+  icon: 'smiley',
+  title: 'Things that make me happy & sharp',
+  cards: [
+    { id: 'happy-1', title: '[Thing one]', picture: '[photo]', tint: SOFT_TINT, ink: 'dark' },
+    { id: 'happy-2', title: '[Thing two]', picture: '[photo]', tint: SOFT_TINT, ink: 'dark' },
+    { id: 'happy-3', title: '[Thing three]', picture: '[photo]', tint: SOFT_TINT, ink: 'dark' },
+  ],
 }
 
 // The wall's last bar: each item its words, then any part of it to stand out

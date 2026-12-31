@@ -25,3 +25,21 @@
 .bottom {
   bottom: 0;
 }
+
+.left,
+.right {
+  top: 0;
+  bottom: 0;
+}
+
+.right {
+  left: auto;
+}
+
+/* Inside a scroller's parent (EdgeLens: scroller): its place and size there inline, in the
+   scroller's box less any scrollbar */
+.inside {
+  position: absolute;
+  right: auto;
+  bottom: auto;
+}

@@ -69,8 +69,8 @@ export const PROJECTS = [
   },
   {
     slug: 'trips',
-    title: 'Trips redesign',
-    caption: 'trips redesign',
+    title: 'Turning around a failing business vertical [\u00a0enterprise travel experience\u00a0] into a major revenue stream',
+    caption: 'turning around a failing business vertical [\u00a0enterprise travel experience\u00a0] into a major revenue stream',
     description:
       'Led the Trips pillar of DICE’s travel redesign: ran discovery, set the principles, and drove one unified view of every trip.',
     meta: [

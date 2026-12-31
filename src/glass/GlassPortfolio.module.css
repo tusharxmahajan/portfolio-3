@@ -181,14 +181,19 @@
   font-weight: 500;
 }
 
+/* The icons in the hero's blue glass, as the pills' (icons.jsx: NavIcon, glass), and its glow */
+.navItem svg {
+  filter: drop-shadow(0 1px 1px rgb(11 114 230 / 0.15));
+}
+
 /* Its icon a step heavier too, as the words: a 20-unit line (of 256) for Phosphor's 16, so
    1.25px at 16px. The drawn ones are lines; Phosphor's are outlines, filled, so 2 units more
    of stroke round each edge. */
-.navItem[aria-current='page'] svg[fill='none'] {
+.navItem[aria-current='page'] [data-line] {
   stroke-width: 20;
 }
 
-.navItem[aria-current='page'] svg:not([fill='none']) path {
+.navItem[aria-current='page'] [data-outline] path {
   stroke: currentColor;
   stroke-width: 4;
   stroke-linejoin: round;
@@ -241,7 +246,6 @@
   background: #fff;
   box-shadow: var(--pill-shadow), inset 0 -4px 6px -2px rgb(72 202 228 / 0.28);
   color: var(--color-navy);
-  --ground: #fff; /* the LinkedIn mark's cut-outs */
   transition: transform 0.15s ease;
 }
 
@@ -252,6 +256,8 @@
 .pill svg {
   width: 18px;
   height: 18px;
+  /* The blue glass's light, cast on the white under it (icons.jsx: SocialIcon) */
+  filter: drop-shadow(0 1px 1px rgb(11 114 230 / 0.15));
 }
 
 .pill:focus-visible {
@@ -621,14 +627,6 @@
   line-height: 24px;
   letter-spacing: 0.01em;
   font-weight: 500;
-}
-
-.headText {
-  margin-top: 2px;
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: 0.01em;
-  color: var(--muted);
 }
 
 /* A testimonial: the quote at the top, who said it at the bottom */

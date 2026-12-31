@@ -1,9 +1,10 @@
 import { Fragment, use, useCallback, useEffect, useRef, useState } from 'react'
 import { caseStudyPath, hasCaseStudy, loadCaseStudy } from '../case-studies/index.js'
 import { OpenCaseStudy } from '../components/CaseStudy/useCaseStudy.js'
+import EdgeLens from '../components/EdgeLens/EdgeLens.jsx'
 import Ticker from '../components/Ticker/Ticker.jsx'
 import { useSmoothScroll } from '../hooks/useSmoothScroll.js'
-import { FOOTER, GALLERY, HERO, LOCATION, NAV, PROFILE, PROFILES, WORDS, WORK } from './content.js'
+import { FOOTER, GALLERY, HAPPY, HERO, LOCATION, NAV, PROFILE, PROFILES, WORDS, WORK } from './content.js'
 import styles from './GlassPortfolio.module.css'
 import { ArrowCircle, NavIcon, SocialIcon } from './icons.jsx'
 import { useReveal } from './useReveal.js'
@@ -19,9 +20,10 @@ import { EMPTY_TILES, HEAD_HEIGHT, ROW, SPOTS, WALL_HEIGHT, place } from './wall
  */
 
 // The sections the sidebar follows, in order down the wall; 'home' is above them.
-const FOLLOWED = [WORK.id, GALLERY.id, WORDS.id]
+const FOLLOWED = [WORK.id, GALLERY.id, WORDS.id, HAPPY.id]
 const FOLLOW_LINE = 240 // a section is current once its top is this close to the panel's top, px
 const SETTLED = 160 // ms without scrolling: the wall has reached a picked section
+const LENS_EDGES = ['top', 'bottom'] // the panel's edges with glass along them (EdgeLens)
 
 // The section in view, for the menu; and `pick`, for a section picked there. While the wall
 // glides to a picked one, the menu holds it rather than step through each section it passes
@@ -63,6 +65,8 @@ function useCurrentSection(scroller) {
           const section = document.getElementById(id)
           if (section && section.getBoundingClientRect().top - top < FOLLOW_LINE) next = id
         }
+        // At the wall's end, the last section: its top can't come up as far as the line
+        if (panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 2) next = FOLLOWED.at(-1)
         setCurrent(next)
       })
     }
@@ -163,7 +167,7 @@ function Sidebar({ current, onPick }) {
             aria-current={current === id ? 'page' : undefined}
             {...(href ? { target: '_blank', rel: 'noopener noreferrer' } : { onClick: () => onPick(id) })}
           >
-            <NavIcon name={icon} />
+            <NavIcon name={icon} glass />
             <span>{label}</span>
             {badge && <span className={styles.badge}>{badge}</span>}
           </a>
@@ -308,7 +312,7 @@ function SectionCard({ card, thumb }) {
 // or where its spot places each (wall.js). With `head: false` in its spot, only the cards: the
 // first is where the menu takes you.
 function Section({ section, spot }) {
-  const { id, icon, title, text, cards } = section
+  const { id, icon, title, cards } = section
   const head = spot.head !== false
   return (
     <section
@@ -325,12 +329,9 @@ function Section({ section, spot }) {
             <span className={styles.iconBox}>
               <NavIcon name={icon} size={22} />
             </span>
-            <div>
-              <h2 id={`${id}-title`} className={styles.headTitle}>
-                {title}
-              </h2>
-              <p className={styles.headText}>{text}</p>
-            </div>
+            <h2 id={`${id}-title`} className={styles.headTitle}>
+              {title}
+            </h2>
           </div>
         </div>
       )}
@@ -350,6 +351,7 @@ function Section({ section, spot }) {
 
 export default function GlassPortfolio() {
   const scroller = useRef(null)
+  const wall = useRef(null)
   const [current, pick] = useCurrentSection(scroller)
   useReveal(scroller, styles.tile) // every tile on the wall pops in as it first comes into view
   useSmoothScroll(scroller) // Lenis, on the panel: the wall scrolls in it, not the window
@@ -360,7 +362,7 @@ export default function GlassPortfolio() {
 
       <main className={styles.panel}>
         <div ref={scroller} className={styles.scroll}>
-          <div className={styles.wall} style={{ gridTemplateRows: `repeat(${WALL_HEIGHT / ROW}, ${ROW}px)` }}>
+          <div ref={wall} className={styles.wall} style={{ gridTemplateRows: `repeat(${WALL_HEIGHT / ROW}, ${ROW}px)` }}>
             {EMPTY_TILES.map((tile) => (
               <span
                 key={`${tile.col},${tile.top}`}
@@ -404,6 +406,7 @@ export default function GlassPortfolio() {
             <Section section={WORK} spot={SPOTS.work} />
             <Section section={GALLERY} spot={SPOTS.personal} />
             <Section section={WORDS} spot={SPOTS.creative} />
+            <Section section={HAPPY} spot={SPOTS.happy} />
 
             <footer className={`${styles.tile} ${styles.inset}`} style={place(SPOTS.footer)}>
               <div className={`${styles.card} ${styles.footer}`}>
@@ -420,6 +423,9 @@ export default function GlassPortfolio() {
             </footer>
           </div>
         </div>
+        {/* Glass along the panel's top and bottom edges: the wall bends under them as it
+            scrolls (desktop Chromium only) */}
+        <EdgeLens startRef={wall} scroller={scroller} edges={LENS_EDGES} />
       </main>
     </div>
   )

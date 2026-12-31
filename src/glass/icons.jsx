@@ -1,8 +1,9 @@
 /*
  * The glass page's icons (GlassPortfolio.jsx). The sidebar's and the headings' are Phosphor's
- * regular weight (MIT), as on ayaneshu.com; the social ones are simple line drawings. All take
- * the text colour.
+ * regular weight (MIT), as on ayaneshu.com; the social ones in the sidebar are drawn here,
+ * filled. All take the text colour.
  */
+import { useId } from 'react'
 
 const PHOSPHOR = {
   house:
@@ -17,34 +18,45 @@ const PHOSPHOR = {
 }
 
 // The menu's own entries, drawn here in Phosphor's manner (its regular weight: 16 units of 256):
-// the gallery's squares, a speech bubble for what they say.
+// the gallery's squares, a speech bubble for what they say, a smiley for what makes me happy.
 const DRAWN = {
+  smiley:
+    'M128 32a96 96 0 1 1 0 192a96 96 0 1 1 0-192ZM88 108a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM160 108a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM84 152a52 52 0 0 0 88 0',
   squares:
     'M48 40h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8Zm104 0h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8V48a8 8 0 0 1 8-8ZM48 144h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8v-56a8 8 0 0 1 8-8Zm104 0h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-56a8 8 0 0 1 8-8Z',
   quotes: 'M48 48h160a8 8 0 0 1 8 8v120a8 8 0 0 1-8 8H112l-40 32v-32H48a8 8 0 0 1-8-8V56a8 8 0 0 1 8-8ZM88 100h80M88 132h48',
 }
 
-export function NavIcon({ name, size = 16 }) {
-  if (DRAWN[name]) {
+// `glass`: in the hero's blue glass (GlassIcon), still a line drawing; the sidebar's menu. A
+// heavier line for its current item: GlassPortfolio.module.css (.navItem, by data-line and
+// data-outline).
+export function NavIcon({ name, size = 16, glass = false }) {
+  const shape = DRAWN[name] ? (
+    <g
+      data-line=""
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="16"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={DRAWN[name]} />
+    </g>
+  ) : (
+    <g data-outline="" fill="currentColor">
+      <path d={PHOSPHOR[name]} />
+    </g>
+  )
+  if (glass) {
     return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 256 256"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="16"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d={DRAWN[name]} />
-      </svg>
+      <GlassIcon size={size} box={256} blues={MENU_BLUES}>
+        {shape}
+      </GlassIcon>
     )
   }
   return (
-    <svg width={size} height={size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-      <path d={PHOSPHOR[name]} />
+    <svg width={size} height={size} viewBox="0 0 256 256" aria-hidden="true">
+      {shape}
     </svg>
   )
 }
@@ -56,6 +68,9 @@ const LINE = {
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
 }
+
+// Filled, its edges and corners rounded off by a line of the same colour
+const SOLID = { ...LINE, fill: 'currentColor', strokeWidth: 1.2 }
 
 const SOCIAL = {
   mail: (
@@ -69,15 +84,11 @@ const SOCIAL = {
       Bē
     </text>
   ),
+  // Only the letters
   linkedin: (
-    <g>
-      <rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" />
-      {/* "in" spans x 6.8–18.7: moved left 0.75 to sit in the square's middle */}
-      <g style={{ fill: 'var(--ground, #f3f6fb)' }} transform="translate(-0.75 0)">
-        <circle cx="8.2" cy="8.1" r="1.4" />
-        <rect x="7" y="10.2" width="2.4" height="7" />
-        <path d="M11.4 10.2h2.3v1c.45-.75 1.3-1.2 2.4-1.2 1.9 0 2.6 1.2 2.6 3.1v4.1h-2.4v-3.6c0-.95-.25-1.6-1.1-1.6-.9 0-1.4.65-1.4 1.6v3.6h-2.4z" />
-      </g>
+    <g {...SOLID}>
+      <circle cx="4.85" cy="5.3" r="1.8" />
+      <path d="M3.2 9.8h3.3v10.7H3.2zM10 9.8h5.5a5.3 5.3 0 0 1 5.3 5.3v5.4h-3.3v-5.1a2.1 2.1 0 0 0-4.2 0v5.1H10z" />
     </g>
   ),
   dribbble: (
@@ -87,8 +98,8 @@ const SOCIAL = {
     </g>
   ),
   x: (
-    <g {...LINE} strokeWidth="1.5">
-      <path d="M4 4h4.6L20 20h-4.6z" />
+    <g {...LINE} strokeWidth="1.8">
+      <path d="M4 4h4.6L20 20h-4.6z" fill="currentColor" />
       <path d="M19.6 4l-6.3 7.1M10.7 12.9 4.4 20" />
     </g>
   ),
@@ -99,25 +110,80 @@ const SOCIAL = {
       <ellipse cx="20.6" cy="12" rx="1" ry="4.5" />
     </g>
   ),
+  // The lens is a ring cut out of the square, and the flash a dot
   instagram: (
-    <g {...LINE}>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
-    </g>
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      d="M8.5 2.7h7a5.8 5.8 0 0 1 5.8 5.8v7a5.8 5.8 0 0 1-5.8 5.8h-7a5.8 5.8 0 0 1-5.8-5.8v-7a5.8 5.8 0 0 1 5.8-5.8ZM12 7.2a4.8 4.8 0 1 0 0 9.6a4.8 4.8 0 1 0 0-9.6ZM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6ZM17.4 5.4a1.2 1.2 0 1 0 0 2.4a1.2 1.2 0 1 0 0-2.4Z"
+    />
   ),
+  // Its folded corner and two lines of text cut out of the page
   readcv: (
-    <g {...LINE} strokeWidth="1.5">
-      <path d="M7 3.5h7.5L19 8v12.5H7z" />
-      <path d="M14.5 3.5V8H19M10 12.5h6M10 16h6" />
-    </g>
+    <path
+      fill="currentColor"
+      fillRule="evenodd"
+      d="M6.75 2.7h7a1.5 1.5 0 0 1 1.06.44l3.8 3.8a1.5 1.5 0 0 1 .44 1.06v11.8a1.5 1.5 0 0 1-1.5 1.5H6.75a1.5 1.5 0 0 1-1.5-1.5V4.2a1.5 1.5 0 0 1 1.5-1.5ZM13.2 4.5V8.6h4.1ZM9 11.8a.8.8 0 0 0 0 1.6h6.3a.8.8 0 0 0 0-1.6ZM9 15.6a.8.8 0 0 0 0 1.6h6.3a.8.8 0 0 0 0-1.6Z"
+    />
   ),
 }
 
+// Glass in the hero's blue: its gradient, deep at the bottom left to pale at the top right, as
+// the hero lightens towards its top right; light across its top, fading by its middle, and a
+// little coming through at its bottom edge; both cut to the icon's shape by a mask, in which its
+// currentColor is white (GlassIcon). Its glow: .pill svg, .navItem svg.
+const HERO_BLUES = [
+  ['0%', '#0a6ad8'],
+  ['45%', '#0b72e6'],
+  ['70%', '#2a8af0'],
+  ['87%', '#5aaaf7'],
+  ['100%', '#8cc8ff'],
+]
+
+// The menu's thin lines a step darker: the hero's blues without its palest, the rest spread over
+// the square
+const MENU_BLUES = [
+  ['0%', '#0a6ad8'],
+  ['55%', '#0b72e6'],
+  ['85%', '#2a8af0'],
+  ['100%', '#5aaaf7'],
+]
+
 export function SocialIcon({ name }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <GlassIcon size={18} box={24}>
       {SOCIAL[name]}
+    </GlassIcon>
+  )
+}
+
+// An icon drawn in a `box` × `box` square (its viewBox), in glass: the light and blue (`blues`,
+// the hero's by default) fill the square, cut to the drawing.
+function GlassIcon({ size, box, blues = HERO_BLUES, children }) {
+  const id = useId()
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${box} ${box}`} aria-hidden="true">
+      <defs>
+        <mask id={`${id}shape`} maskUnits="userSpaceOnUse" x="0" y="0" width={box} height={box} color="#fff">
+          {children}
+        </mask>
+        {/* Across the square, an eighth in from each corner */}
+        <linearGradient id={`${id}blue`} x1="0.125" y1="0.875" x2="0.875" y2="0.125">
+          {blues.map(([offset, color]) => (
+            <stop key={offset} offset={offset} stopColor={color} />
+          ))}
+        </linearGradient>
+        <linearGradient id={`${id}sheen`} x1="0" y1="0.125" x2="0" y2="0.875">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.35" />
+          <stop offset="48%" stopColor="#fff" stopOpacity="0" />
+          <stop offset="80%" stopColor="#fff" stopOpacity="0" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0.12" />
+        </linearGradient>
+      </defs>
+      <g mask={`url(#${id}shape)`}>
+        <rect width={box} height={box} fill={`url(#${id}blue)`} />
+        <rect width={box} height={box} fill={`url(#${id}sheen)`} />
+      </g>
     </svg>
   )
 }
