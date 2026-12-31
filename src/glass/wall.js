@@ -13,7 +13,14 @@
  * wall seems to carry on above and below.
  */
 
-export const WALL_HEIGHT = 3580
+import { HAPPY_SHOWN } from './content.js'
+
+// Without Things that keep me happy & sharp (only on the dev server for now, content.js), the wall
+// closes up over its place: the footer, the glass below it and the wall's foot come up by its
+// heading, its row of cards and the gaps after them (the footer's top less the heading's).
+const CUT = HAPPY_SHOWN ? 0 : 3452 - 3024
+
+export const WALL_HEIGHT = 3580 - CUT
 export const ROW = 4
 export const HEAD_HEIGHT = 96 // a section's heading tile
 
@@ -89,7 +96,7 @@ export const SPOTS = {
     cardHeight: PIECE.height,
     thumb: 232,
   },
-  footer: { col: 2, span: 3, top: 3452, height: 64 },
+  footer: { col: 2, span: 3, top: 3452 - CUT, height: 64 },
 }
 
 // The empty glass around them: the two edge columns, offset from each other and from the middle,
@@ -133,12 +140,12 @@ export const EMPTY_TILES = [
   { col: 4, top: 1956, height: 300 },
   // Beside What they say's heading, and beside Things that make me happy & sharp's
   { col: 4, top: 2272, height: 96 },
-  { col: 4, top: 3024, height: 96 },
+  ...(HAPPY_SHOWN ? [{ col: 4, top: 3024, height: 96 }] : []),
 
   { col: 2, top: -244, height: 300 },
   { col: 3, top: -244, height: 300 },
   { col: 4, top: -244, height: 300 },
-  { col: 2, top: 3532, height: 300 },
-  { col: 3, top: 3532, height: 300 },
-  { col: 4, top: 3532, height: 300 },
-]
+  { col: 2, top: 3532 - CUT, height: 300 },
+  { col: 3, top: 3532 - CUT, height: 300 },
+  { col: 4, top: 3532 - CUT, height: 300 },
+].filter((tile) => tile.top < WALL_HEIGHT) // the edge columns' last, past a shortened wall's foot

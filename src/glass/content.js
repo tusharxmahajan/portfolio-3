@@ -23,6 +23,11 @@ const SOFT_TINT = 'linear-gradient(160deg, #e3edf9 0%, #c9dbf1 100%)'
 
 export const PROFILE = { name: 'Tushar Mahajan', role: '@tusharxmahajan', avatar: photo }
 
+// Things that keep me happy & sharp (HAPPY, below) is still being made: it shows on the dev server
+// while I work on it, not on the live site, whose menu leaves it out and whose wall closes up over
+// its place (wall.js). Set to true to put it live.
+export const HAPPY_SHOWN = import.meta.env.DEV
+
 // `href`: a link out, in place of a section on the wall.
 export const NAV = [
   { id: 'home', label: 'Home', icon: 'house' },
@@ -30,7 +35,7 @@ export const NAV = [
   { id: 'gallery', label: 'Personal projects', icon: 'squares' },
   { id: 'words', label: 'What they say', icon: 'quotes' },
   { id: 'happy', label: 'Happy & sharp', icon: 'smiley' }, // the section's title is too long for the menu
-]
+].filter(({ id }) => HAPPY_SHOWN || id !== 'happy')
 
 export const SOCIALS = [
   { label: 'Email', href: EMAIL, icon: 'mail' },
@@ -49,10 +54,12 @@ export const PROFILES = [
 // Where I am, and its time zone: the sidebar shows the place and the time there.
 export const LOCATION = { place: 'Pune, MH', timeZone: 'Asia/Kolkata', zone: 'IST' }
 
-// The bio: the statement (About), then where I've worked and on what (the hero's text).
+// The hero: who I am, then under it the words that lead into what I've worked on, on a line of
+// their own, and that as points in a row with dots between them.
 export const HERO = {
-  title: 'I design for humans & for machines',
-  bio: 'Hands-on product designer with a broader understanding of product management, frontend engineering & AI. 4 years across enterprise spends, finances & operations: B2B SaaS, heavy data and complex workflows.',
+  title: 'Hands-on product designer',
+  lead: '4+ yrs into designing',
+  points:['B2B Enterprise SaaS', 'Fintech & Ops', 'heavy data, complex workflows'],
   companiesLabel: 'work shipped for',
   logos: LOGOS, // all of them, in the portfolio's order
 }
@@ -96,7 +103,7 @@ export const WORDS = {
 export const HAPPY = {
   id: 'happy',
   icon: 'smiley',
-  title: 'Things that make me happy & sharp',
+  title: 'Things that keep me happy & sharp',
   cards: [
     { id: 'happy-1', title: '[Thing one]', picture: '[photo]', tint: SOFT_TINT, ink: 'dark' },
     { id: 'happy-2', title: '[Thing two]', picture: '[photo]', tint: SOFT_TINT, ink: 'dark' },

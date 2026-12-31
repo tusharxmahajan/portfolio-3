@@ -19,7 +19,6 @@
 
   /* Glass */
   --glass: rgb(255 255 255 / 0.13);
-  --glass-edge: rgb(255 255 255 / 0.5);
   /* Corners: every radius goes through --k. Where squircle corners work (iOS-style smoothing,
      at its fullest), --k is 2: a squircle of twice the radius curves over the same stretch as
      100% smoothing in Figma does, and keeps about the same depth at its middle (below). */
@@ -326,7 +325,8 @@
    tiled: an image, drawn with the tile, so it costs nothing as the wall scrolls. */
 .glass,
 .inset {
-  border: 1px solid var(--glass-edge);
+  position: relative;
+  border: 1px solid transparent;
   border-radius: var(--radius-outer);
   background:
     url('./grain.svg') 0 0 / 160px 160px,
@@ -337,15 +337,12 @@
   padding: 3px;
 }
 
-/* The empty glass's edge: white only, its strength running corner to corner — brightest at the
-   top right, faint through the middle, lit a little again at the bottom left. Drawn over the
-   (now clear) 1px border by a layer cut to a ring with a mask, since the glass itself is clear. */
-.empty {
-  position: relative;
-  border-color: transparent;
-}
-
-.empty::before {
+/* The glass's edge, empty or round a card: white only, its strength running corner to corner —
+   brightest at the top right, faint through the middle, lit a little again at the bottom left.
+   Drawn over the (clear) 1px border by a layer cut to a ring with a mask, since the glass itself
+   is clear. */
+.glass::before,
+.inset::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -464,16 +461,45 @@
   letter-spacing: -0.01em;
 }
 
-/* To the end of the wall's second middle column. The hero is three columns and two 16px gutters
-   wide, 28px of padding each side: two columns and a gutter, less the padding, comes to two
-   thirds of its inside, and 4px. */
-.bio {
-  max-width: calc(200% / 3 + 4px);
-  margin-top: 12px;
+/* The subtext: the words leading in, on a line of their own, then what I've worked on, points in a
+   row with a dot between each two, across the hero */
+.lead,
+.points {
   font-size: 16px;
   line-height: 24px;
   letter-spacing: 0.01em;
   opacity: 0.64;
+}
+
+.lead {
+  margin-top: 12px;
+}
+
+/* A point that doesn't fit goes whole to the next line; the dot before a line's first point
+   falls outside the list and is clipped, so no line starts with a dot. */
+.points {
+  display: flex;
+  flex-wrap: wrap;
+  --gap: 24px; /* between two points, the dot in its middle */
+  column-gap: var(--gap);
+  overflow: hidden;
+}
+
+.points li {
+  position: relative;
+}
+
+/* The dot: in the middle of the gap before a point and of its line (half of 24px) */
+.points li::before {
+  --dot: 3px;
+  content: '';
+  position: absolute;
+  top: calc(12px - var(--dot) / 2);
+  left: calc(var(--gap) / -2 - var(--dot) / 2);
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: currentColor;
 }
 
 /* The client logos: a row running the card's full width (out past its 28px padding), faded at
@@ -745,7 +771,7 @@
    content tiles. The placements are inline (wall.js), hence !important. */
 @media (max-width: 1080px) {
   /* No columns to line up with: a comfortable measure */
-  .bio {
+  .points {
     max-width: 440px;
   }
 

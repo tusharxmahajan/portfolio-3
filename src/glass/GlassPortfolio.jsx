@@ -4,7 +4,7 @@ import { OpenCaseStudy } from '../components/CaseStudy/useCaseStudy.js'
 import EdgeLens from '../components/EdgeLens/EdgeLens.jsx'
 import Ticker from '../components/Ticker/Ticker.jsx'
 import { useSmoothScroll } from '../hooks/useSmoothScroll.js'
-import { FOOTER, GALLERY, HAPPY, HERO, LOCATION, NAV, PROFILE, PROFILES, WORDS, WORK } from './content.js'
+import { FOOTER, GALLERY, HAPPY, HAPPY_SHOWN, HERO, LOCATION, NAV, PROFILE, PROFILES, WORDS, WORK } from './content.js'
 import styles from './GlassPortfolio.module.css'
 import { ArrowCircle, NavIcon, SocialIcon } from './icons.jsx'
 import { useReveal } from './useReveal.js'
@@ -20,7 +20,7 @@ import { EMPTY_TILES, HEAD_HEIGHT, ROW, SPOTS, WALL_HEIGHT, place } from './wall
  */
 
 // The sections the sidebar follows, in order down the wall; 'home' is above them.
-const FOLLOWED = [WORK.id, GALLERY.id, WORDS.id, HAPPY.id]
+const FOLLOWED = [WORK.id, GALLERY.id, WORDS.id, ...(HAPPY_SHOWN ? [HAPPY.id] : [])]
 const FOLLOW_LINE = 240 // a section is current once its top is this close to the panel's top, px
 const SETTLED = 160 // ms without scrolling: the wall has reached a picked section
 const LENS_EDGES = ['top', 'bottom'] // the panel's edges with glass along them (EdgeLens)
@@ -382,7 +382,12 @@ export default function GlassPortfolio() {
                 <h1 id="home-title" className={styles.title}>
                   {HERO.title}
                 </h1>
-                <p className={styles.bio}>{HERO.bio}</p>
+                <p className={styles.lead}>{HERO.lead}</p>
+                <ul className={styles.points}>
+                  {HERO.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
               </div>
               <div>
                 <p className={styles.companiesLabel}>{HERO.companiesLabel}</p>
@@ -406,7 +411,7 @@ export default function GlassPortfolio() {
             <Section section={WORK} spot={SPOTS.work} />
             <Section section={GALLERY} spot={SPOTS.personal} />
             <Section section={WORDS} spot={SPOTS.creative} />
-            <Section section={HAPPY} spot={SPOTS.happy} />
+            {HAPPY_SHOWN && <Section section={HAPPY} spot={SPOTS.happy} />}
 
             <footer className={`${styles.tile} ${styles.inset}`} style={place(SPOTS.footer)}>
               <div className={`${styles.card} ${styles.footer}`}>
