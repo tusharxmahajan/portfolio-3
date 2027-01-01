@@ -7,6 +7,7 @@ import { useSmoothScroll } from '../hooks/useSmoothScroll.js'
 import { FOOTER, GALLERY, HAPPY, HAPPY_SHOWN, HERO, LOCATION, NAV, PROFILE, PROFILES, WORDS, WORK } from './content.js'
 import styles from './GlassPortfolio.module.css'
 import { ArrowCircle, NavIcon, SocialIcon } from './icons.jsx'
+import { useCrinkle } from './useCrinkle.js'
 import { useReveal } from './useReveal.js'
 import { EMPTY_TILES, HEAD_HEIGHT, ROW, SPOTS, WALL_HEIGHT, place } from './wall.js'
 
@@ -378,6 +379,7 @@ export default function GlassPortfolio() {
   const [current, pick] = useCurrentSection(scroller)
   useFrameScrub(scroller) // the panel's frame opens with the scroll, from the wall's top
   useReveal(scroller, styles.tile) // every tile on the wall pops in as it first comes into view
+  useCrinkle(scroller, styles.pane) // the empty tiles' crinkled glass
   useSmoothScroll(scroller) // Lenis, on the panel: the wall scrolls in it, not the window
 
   return (
@@ -393,7 +395,9 @@ export default function GlassPortfolio() {
                 className={`${styles.tile} ${styles.glass} ${styles.empty}`}
                 style={place(tile)}
                 aria-hidden="true"
-              />
+              >
+                <canvas className={styles.pane} width="0" height="0" />
+              </span>
             ))}
 
             <section

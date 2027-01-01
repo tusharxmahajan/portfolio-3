@@ -402,6 +402,21 @@
   pointer-events: none;
 }
 
+/* An empty tile's crinkled glass (useCrinkle.js), over its white veil and under its edge; without
+   WebGL it stays clear, and the veil shows. */
+.empty {
+  isolation: isolate;
+}
+
+.pane {
+  position: absolute;
+  inset: -1px; /* over the clear border, to the tile's very edge */
+  z-index: -1;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  border-radius: inherit;
+}
+
 .anchor {
   scroll-margin-top: 16px;
 }
