@@ -14,8 +14,8 @@
 
 // The look, in CSS px
 const BEND = 18 // how far the glass throws what's behind it, at a typical slope
-const CRISP = 1.1 // how much harder each pebble stands out from what's round it (0: as bent, no more)
-const CREASE = 0.6 // the creases' volume: how far their two sides part, pale and deep, 0 to 1
+const CRISP = 2 // how much harder each pebble stands out from what's round it (0: as bent, no more)
+const CREASE = 0.68 // the creases' volume: how far their two sides part, pale and deep, 0 to 1
 const RELIEF_SPAN = 512 // the surface repeats after this much glass
 const SHAPES_SPAN = 1400 // and the shapes after this much of the panel
 
@@ -26,13 +26,13 @@ const SHAPES_SIZE = 512
 // `mid` leans to `aqua`, and towards the panel's bottom right `lavender` takes over, as in the
 // panel's gradient.
 const COLOURS = {
-  deepest: [0.27, 0.56, 0.9],
-  deep: [0.37, 0.64, 0.925],
-  mid: [0.52, 0.75, 0.95],
-  aqua: [0.55, 0.8, 0.945],
-  light: [0.71, 0.855, 0.975],
-  pale: [0.87, 0.94, 0.995],
-  lavender: [0.67, 0.65, 0.95],
+  deepest: [0.42, 0.67, 0.925],
+  deep: [0.47, 0.71, 0.935],
+  mid: [0.55, 0.765, 0.95],
+  aqua: [0.57, 0.79, 0.95],
+  light: [0.66, 0.83, 0.968],
+  pale: [0.78, 0.895, 0.985],
+  lavender: [0.66, 0.68, 0.95],
 }
 
 const vec3 = (rgb) => `vec3(${rgb.map((v) => v.toFixed(4)).join(', ')})`
@@ -91,7 +91,7 @@ void main() {
   slope = vec4(0.5 + 0.5 * clamp(s * 2.6 * patches, -1.0, 1.0), 0, 1);
 }`
 
-// The shapes: leaf-like, a few to a tile, in soft focus. Red is how pale each point is, green
+// The shapes: leaf-like, a few to a tile, in soft focus and close in tone, so they're calm. Red is how pale each point is, green
 // how far its blue leans to aqua, both 0 to 1.
 const SHAPES = `#version 300 es
 precision highp float;
@@ -100,7 +100,7 @@ out vec4 tone;
 ${NOISE}
 void main() {
   vec2 p = uv + 0.06 * vec2(noise(uv * 6.0, vec2(6), 11.0), noise(uv * 6.0, vec2(6), 12.0));
-  float n = noise(p * vec2(11, 8), vec2(11, 8), 13.0) + 0.42 * noise(p * vec2(23, 19), vec2(23, 19), 14.0);
+  float n = noise(p * vec2(11, 8), vec2(11, 8), 13.0) + 0.24 * noise(p * vec2(23, 19), vec2(23, 19), 14.0);
   float aqua = smoothstep(-0.2, 0.4, noise(uv * 5.0, vec2(5), 15.0));
   tone = vec4(smoothstep(-0.62, 0.6, n), aqua, 0, 1);
 }`
