@@ -25,6 +25,29 @@ const FOLLOW_LINE = 240 // a section is current once its top is this close to th
 const SETTLED = 160 // ms without scrolling: the wall has reached a picked section
 const LENS_EDGES = ['top', 'bottom'] // the panel's edges with glass along them (EdgeLens)
 
+// The panel's frame, with the scroll: whole at the wall's top, opening as the wall scrolls down
+// (the person's own scrolling, or a glide from the menu) and gone once it's FRAME_SCROLL px down;
+// closing again, as far, on the way back up. Sets the panel's --scrolled, 0 to 1
+// (GlassPortfolio.module.css: .panel), only when it changes: past the frame, scrolling leaves it be.
+const FRAME_SCROLL = 200
+
+function useFrameScrub(scroller) {
+  useEffect(() => {
+    const view = scroller.current
+    const panel = view.parentElement
+    let last = ''
+    const sync = () => {
+      const scrolled = Math.min(view.scrollTop / FRAME_SCROLL, 1).toFixed(3)
+      if (scrolled === last) return
+      last = scrolled
+      panel.style.setProperty('--scrolled', scrolled)
+    }
+    sync()
+    view.addEventListener('scroll', sync, { passive: true })
+    return () => view.removeEventListener('scroll', sync)
+  }, [scroller])
+}
+
 // The section in view, for the menu; and `pick`, for a section picked there. While the wall
 // glides to a picked one, the menu holds it rather than step through each section it passes
 // (the glass behind the menu would stop and start at every one); following resumes once the
@@ -353,6 +376,7 @@ export default function GlassPortfolio() {
   const scroller = useRef(null)
   const wall = useRef(null)
   const [current, pick] = useCurrentSection(scroller)
+  useFrameScrub(scroller) // the panel's frame opens with the scroll, from the wall's top
   useReveal(scroller, styles.tile) // every tile on the wall pops in as it first comes into view
   useSmoothScroll(scroller) // Lenis, on the panel: the wall scrolls in it, not the window
 

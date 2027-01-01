@@ -26,6 +26,11 @@
   --radius: calc(12px * var(--k)); /* the hero */
   --radius-outer: calc(16px * var(--k)); /* the glass round a card */
   --radius-inner: calc(14px * var(--k)); /* the white card in it, 4px in */
+  --radius-panel: calc(24px * var(--k)); /* the panel's, framed at the wall's top */
+
+  /* The panel's frame at the wall's top: white, the wall's gap wide, along its top, right and
+     bottom edges */
+  --frame: 16px;
 
   /* Type: 'Bricolage Grotesque' first for ayaneshu.com's own (index.html loads both) */
   --font: 'Inter Tight', 'Inter', system-ui, sans-serif;
@@ -56,7 +61,8 @@
   }
 
   .page *,
-  .page *::before {
+  .page *::before,
+  .page *::after {
     corner-shape: squircle;
   }
 
@@ -271,9 +277,17 @@
 }
 
 /* The panel: the gradient is its own, so it stays put; .scroll moves the wall over it. It runs
-   to the window's top, right and bottom edges, unframed. */
+   to the window's top, right and bottom edges; but at the wall's top, as the page opens, it sits
+   framed, in from them with its corners round, and opens out to them as the wall scrolls, with
+   the scroll: --scrolled, set as it goes, 0 at the top and 1 from a little way down
+   (GlassPortfolio.jsx: useFrameScrub). The frame is drawn over its edges (.panel::after) rather
+   than the panel made smaller: its size, the wall's layout and the edge lens's maps stay as they
+   are, so each step costs a frame's repaint and no more. --framing runs from 1, framed, to 0,
+   open. */
 
 .panel {
+  --framing: 0;
+  --edge-lens-inset: calc(var(--frame) * var(--framing)); /* the lens's strips come in with it (EdgeLens) */
   position: relative;
   flex: 1;
   min-width: 0;
@@ -285,6 +299,29 @@
     radial-gradient(40% 40% at 100% 58%, rgb(178 204 243 / 0.9) 0%, rgb(178 204 243 / 0) 100%),
     radial-gradient(62% 55% at 42% 42%, #6fb5ea 0%, rgb(114 184 233 / 0) 100%),
     linear-gradient(180deg, #8ebdf4 0%, #7bb3ea 30%, #84c0ea 62%, #a2d2ee 100%);
+}
+
+/* Framed only where the wall has its edge columns (a window over 1080px): under the frame is only
+   their glass. In one column the tiles come within 12px of the panel's edges, and the frame would
+   cut into them; and on phones the panel sits below the sidebar. */
+@media (min-width: 1081px) {
+  .panel {
+    --framing: calc(1 - var(--scrolled, 0));
+  }
+}
+
+/* The frame: a box in from the panel's top, right and bottom by the frame's width, its corners
+   the panel's, with the sidebar's white spread out from it to the panel's edges (its shadow; the
+   panel cuts off the rest). Over the lens's strips (50), under the cursor (100). Open, it is the
+   panel's own box, its white all outside. */
+.panel::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--frame) * var(--framing)) calc(var(--frame) * var(--framing)) calc(var(--frame) * var(--framing)) 0;
+  z-index: 60;
+  border-radius: calc(var(--radius-panel) * var(--framing));
+  box-shadow: 0 0 0 100px var(--surface);
+  pointer-events: none;
 }
 
 .scroll {

@@ -18,9 +18,9 @@ import { HAPPY_SHOWN } from './content.js'
 // Without Things that keep me happy & sharp (only on the dev server for now, content.js), the wall
 // closes up over its place: the footer, the glass below it and the wall's foot come up by its
 // heading, its row of cards and the gaps after them (the footer's top less the heading's).
-const CUT = HAPPY_SHOWN ? 0 : 3452 - 3024
+const CUT = HAPPY_SHOWN ? 0 : 3476 - 3048
 
-export const WALL_HEIGHT = 3580 - CUT
+export const WALL_HEIGHT = 3604 - CUT
 export const ROW = 4
 export const HEAD_HEIGHT = 96 // a section's heading tile
 
@@ -58,45 +58,45 @@ const PIECE = { height: 300 }
 // The content's tiles. A section's cards sit in columns 2, 3, 4 (and 5 for a fourth), unless it
 // gives each its own place (`places`).
 export const SPOTS = {
-  hero: { col: 2, span: 3, top: 72, height: 376 }, // across all three middle columns
+  hero: { col: 2, span: 3, top: 96, height: 376 }, // across all three middle columns
   // The projects, without a heading row, one to a row: right, left, right; empty glass in the
   // column beside each
   work: {
     head: false,
     thumb: 352,
     places: [
-      { ...PROJECT, col: 3, top: 464 },
-      { ...PROJECT, col: 2, top: 924 },
-      { ...PROJECT, col: 3, top: 1384 },
+      { ...PROJECT, col: 3, top: 488 },
+      { ...PROJECT, col: 2, top: 948 },
+      { ...PROJECT, col: 3, top: 1408 },
     ],
   },
   // Personal projects: its heading, then a row a card tall, its one card (what's still to come) on
   // the left, empty glass beside it (EMPTY_TILES)
   personal: {
-    top: 1844,
-    places: [{ ...PIECE, col: 2, top: 1956 }],
+    top: 1868,
+    places: [{ ...PIECE, col: 2, top: 1980 }],
   },
   // What they say: its heading, as Personal projects', then two rows, a wide card and a narrow
   // one in each: the first card (Lakshay's) wide on the left, the second (Farooq's) wide on the
   // right, as the projects alternate; the third and fourth beside them.
   creative: {
-    top: 2272,
+    top: 2296,
     places: [
-      { ...QUOTE, col: 2, span: 2, top: 2384 },
-      { ...QUOTE, col: 3, span: 2, top: 2704 },
-      { ...QUOTE, col: 4, top: 2384 },
-      { ...QUOTE, col: 2, top: 2704 },
+      { ...QUOTE, col: 2, span: 2, top: 2408 },
+      { ...QUOTE, col: 3, span: 2, top: 2728 },
+      { ...QUOTE, col: 4, top: 2408 },
+      { ...QUOTE, col: 2, top: 2728 },
     ],
   },
   // Things that make me happy & sharp: its heading, as the others', then a row of three, each a
   // card in Personal projects' size, its picture above its name, as much room above that as below
   happy: {
-    top: 3024,
-    cards: 3136,
+    top: 3048,
+    cards: 3160,
     cardHeight: PIECE.height,
     thumb: 232,
   },
-  footer: { col: 2, span: 3, top: 3452 - CUT, height: 64 },
+  footer: { col: 2, span: 3, top: 3476 - CUT, height: 64 },
 }
 
 // The empty glass around them: the two edge columns, offset from each other and from the middle,
@@ -104,48 +104,48 @@ export const SPOTS = {
 // they say's and Things that make me happy & sharp's headings, and the middle three's tiles
 // running in from above and on below.
 export const EMPTY_TILES = [
-  { col: 1, top: -124, height: 300 },
-  { col: 1, top: 192, height: 284 },
-  { col: 1, top: 492, height: 300 },
-  { col: 1, top: 808, height: 292 },
-  { col: 1, top: 1116, height: 292 },
-  { col: 1, top: 1424, height: 292 },
-  { col: 1, top: 1732, height: 284 },
-  { col: 1, top: 2032, height: 300 },
-  { col: 1, top: 2348, height: 340 },
-  { col: 1, top: 2704, height: 340 },
-  { col: 1, top: 3060, height: 300 },
-  { col: 1, top: 3376, height: 300 },
+  { col: 1, top: -100, height: 300 },
+  { col: 1, top: 216, height: 284 },
+  { col: 1, top: 516, height: 300 },
+  { col: 1, top: 832, height: 292 },
+  { col: 1, top: 1140, height: 292 },
+  { col: 1, top: 1448, height: 292 },
+  { col: 1, top: 1756, height: 284 },
+  { col: 1, top: 2056, height: 300 },
+  { col: 1, top: 2372, height: 340 },
+  { col: 1, top: 2728, height: 340 },
+  { col: 1, top: 3084, height: 300 },
+  { col: 1, top: 3400, height: 300 },
 
-  { col: 5, top: -60, height: 300 },
-  { col: 5, top: 256, height: 284 },
-  { col: 5, top: 556, height: 300 },
-  { col: 5, top: 872, height: 292 },
-  { col: 5, top: 1180, height: 292 },
-  { col: 5, top: 1488, height: 292 },
-  { col: 5, top: 1796, height: 284 },
-  { col: 5, top: 2096, height: 300 },
-  { col: 5, top: 2412, height: 340 },
-  { col: 5, top: 2768, height: 300 },
-  { col: 5, top: 3084, height: 268 },
-  { col: 5, top: 3368, height: 300 },
+  { col: 5, top: -36, height: 300 },
+  { col: 5, top: 280, height: 284 },
+  { col: 5, top: 580, height: 300 },
+  { col: 5, top: 896, height: 292 },
+  { col: 5, top: 1204, height: 292 },
+  { col: 5, top: 1512, height: 292 },
+  { col: 5, top: 1820, height: 284 },
+  { col: 5, top: 2120, height: 300 },
+  { col: 5, top: 2436, height: 340 },
+  { col: 5, top: 2792, height: 300 },
+  { col: 5, top: 3108, height: 268 },
+  { col: 5, top: 3392, height: 300 },
 
   // Beside the projects
-  { col: 2, top: 464, height: 444 },
-  { col: 4, top: 924, height: 444 },
-  { col: 2, top: 1384, height: 444 },
+  { col: 2, top: 488, height: 444 },
+  { col: 4, top: 948, height: 444 },
+  { col: 2, top: 1408, height: 444 },
   // Beside Personal projects' heading, and beside its card: placeholders, a card's size
-  { col: 4, top: 1844, height: 96 },
-  { col: 3, top: 1956, height: 300 },
-  { col: 4, top: 1956, height: 300 },
+  { col: 4, top: 1868, height: 96 },
+  { col: 3, top: 1980, height: 300 },
+  { col: 4, top: 1980, height: 300 },
   // Beside What they say's heading, and beside Things that make me happy & sharp's
-  { col: 4, top: 2272, height: 96 },
-  ...(HAPPY_SHOWN ? [{ col: 4, top: 3024, height: 96 }] : []),
+  { col: 4, top: 2296, height: 96 },
+  ...(HAPPY_SHOWN ? [{ col: 4, top: 3048, height: 96 }] : []),
 
-  { col: 2, top: -244, height: 300 },
-  { col: 3, top: -244, height: 300 },
-  { col: 4, top: -244, height: 300 },
-  { col: 2, top: 3532 - CUT, height: 300 },
-  { col: 3, top: 3532 - CUT, height: 300 },
-  { col: 4, top: 3532 - CUT, height: 300 },
+  { col: 2, top: -220, height: 300 },
+  { col: 3, top: -220, height: 300 },
+  { col: 4, top: -220, height: 300 },
+  { col: 2, top: 3556 - CUT, height: 300 },
+  { col: 3, top: 3556 - CUT, height: 300 },
+  { col: 4, top: 3556 - CUT, height: 300 },
 ].filter((tile) => tile.top < WALL_HEIGHT) // the edge columns' last, past a shortened wall's foot

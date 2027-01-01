@@ -43,3 +43,13 @@
   right: auto;
   bottom: auto;
 }
+
+/* Where a frame is drawn in over the box's edges (the glass page's panel, at the wall's top), the
+   top and bottom strips come in from them with it, by --edge-lens-inset, set there */
+.inside.top {
+  translate: 0 var(--edge-lens-inset, 0px);
+}
+
+.inside.bottom {
+  translate: 0 calc(-1 * var(--edge-lens-inset, 0px));
+}
