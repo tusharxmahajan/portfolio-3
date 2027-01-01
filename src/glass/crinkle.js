@@ -14,9 +14,8 @@
 
 // The look, in CSS px
 const BEND = 18 // how far the glass throws what's behind it, at a typical slope
-const CRISP = 0.6 // how much harder each crease stands out from what's round it (0: as bent, no more)
-const CREASE = 0.46 // the creases' volume: how far their two sides part, pale and deep, 0 to 1
-const PEBBLES = 0.12 // how high the small pebbles stand among the creases (0: none)
+const CRISP = 1.1 // how much harder each pebble stands out from what's round it (0: as bent, no more)
+const CREASE = 0.6 // the creases' volume: how far their two sides part, pale and deep, 0 to 1
 const RELIEF_SPAN = 512 // the surface repeats after this much glass
 const SHAPES_SPAN = 1400 // and the shapes after this much of the panel
 
@@ -66,22 +65,23 @@ float noise(vec2 p, vec2 period, float seed) {
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }`
 
-// The surface: broad folds and finer creases over them, soft-edged, bent and broken up, with small
-// pebbles hardly raised among them; a little stronger in patches. Its slope goes into red
-// (across) and green (down).
+// The surface: broad folds, pebbles over them and smaller ones among those, each rounded and set
+// against the next in a crease, bent and broken up, with a fine roughness over all; a little
+// stronger in patches. Its slope goes into red (across) and green (down).
 const RELIEF = `#version 300 es
 precision highp float;
 in vec2 uv;
 out vec4 slope;
 ${NOISE}
 float height(vec2 p) {
-  vec2 bent = p + 0.007 * vec2(noise(p * 38.0, vec2(38), 1.0), noise(p * 38.0, vec2(38), 2.0));
-  float folds = noise(bent * vec2(46, 54), vec2(46, 54), 8.0);
-  float creases = noise(bent * vec2(78, 88), vec2(78, 88), 3.0);
-  float pebbles = noise(bent * vec2(132, 140), vec2(132, 140), 4.0);
-  return 1.25 * sqrt(folds * folds + 0.003) + 0.5 * folds
-    + 0.55 * sqrt(creases * creases + 0.004) + 0.2 * creases
-    + ${PEBBLES.toFixed(2)} * pebbles;
+  vec2 bent = p + 0.006 * vec2(noise(p * 44.0, vec2(44), 1.0), noise(p * 44.0, vec2(44), 2.0));
+  float folds = noise(bent * vec2(44, 50), vec2(44, 50), 8.0);
+  float pebbles = noise(bent * vec2(72, 80), vec2(72, 80), 3.0);
+  float small = noise(bent * vec2(126, 134), vec2(126, 134), 4.0);
+  float fine = noise(bent * 230.0, vec2(230), 7.0);
+  return 1.1 * sqrt(folds * folds + 0.003) + 0.5 * folds
+    + sqrt(pebbles * pebbles + 0.002) + 0.4 * pebbles
+    + 0.42 * sqrt(small * small + 0.002) + 0.16 * small + 0.08 * fine;
 }
 void main() {
   float texel = 1.0 / ${RELIEF_SIZE}.0;
@@ -123,7 +123,7 @@ void main() {
   vec2 seen = straight + slope * ${(BEND * 3).toFixed(1)};
   vec2 shape = texture(shapes, seen / ${SHAPES_SPAN}.0).rg;
   float unbent = texture(shapes, straight / ${SHAPES_SPAN}.0).r;
-  // Set against what would show there through flat glass, so each crease's edge is crisp
+  // Set against what would show there through flat glass, so each pebble's edge is crisp
   float tone = clamp(shape.r + (shape.r - unbent) * ${CRISP.toFixed(2)}, 0.0, 1.0);
 
   vec2 place = seen / panel;
