@@ -2,32 +2,37 @@
  * The empty tiles' glass (useCrinkle.js paints it): clear, with a fine, irregular crinkle, as
  * privacy glass has. All of its look is light bent on the way through: soft shapes stand behind
  * it, in the panel's own blues and lavender, and each point of the glass shows them from a little
- * way off, by the slope of its surface there. So the crinkle shows along the shapes' edges, where
- * there is something to bend, and goes quiet in their middles: no highlights are drawn, and none
- * of it is a texture laid on top.
+ * way off, by the slope of its surface there. So the crinkle is clearest along the shapes' edges,
+ * where there is something to bend; in their middles only its creases show, faintly, where the
+ * glass is too steep to let all the light through. No highlights are drawn. Its detail is in the
+ * surface, and its colours stay close to the panel's, so it is crisp but not loud.
  *
  * Drawn with WebGL, in two steps. Once, as it starts: the glass's surface (RELIEF) and the shapes
  * behind it (SHAPES), each into a texture that repeats without a seam. Then, for each tile, one
- * cheap pass (GLASS): a look at the surface's slope, and a look at the shapes, bent by it.
+ * cheap pass (GLASS): a look at the surface's slope, and two at the shapes, bent by it and not.
  */
 
 // The look, in CSS px
 const BEND = 17 // how far the glass throws what's behind it, at a typical slope
+const CRISP = 1.1 // how much harder each pebble stands out from what's round it (0: as bent, no more)
+const CREASE = 0.34 // how much light the steepest creases lose, 0 to 1
 const RELIEF_SPAN = 512 // the surface repeats after this much glass
 const SHAPES_SPAN = 1400 // and the shapes after this much of the panel
 
-const RELIEF_SIZE = 1024 // the textures' own sizes, px
-const SHAPES_SIZE = 256
+const RELIEF_SIZE = 2048 // the textures' own sizes, px
+const SHAPES_SIZE = 512
 
-// The shapes' colours, sRGB, deepest to palest; some shapes' `mid` leans to `aqua`, and `lavender`
-// takes over from both it and `deep` towards the panel's bottom right, as in the panel's gradient.
+// The shapes' colours, sRGB, deepest to palest (the panel's own blue is about `mid`). Some shapes'
+// `mid` leans to `aqua`, and towards the panel's bottom right `lavender` takes over, as in the
+// panel's gradient.
 const COLOURS = {
-  deep: [0.23, 0.56, 0.91],
-  mid: [0.46, 0.73, 0.95],
-  aqua: [0.51, 0.8, 0.94],
-  light: [0.72, 0.86, 0.98],
-  pale: [0.915, 0.963, 1],
-  lavender: [0.64, 0.6, 0.95],
+  deepest: [0.27, 0.56, 0.9],
+  deep: [0.37, 0.64, 0.925],
+  mid: [0.52, 0.75, 0.95],
+  aqua: [0.55, 0.8, 0.945],
+  light: [0.71, 0.855, 0.975],
+  pale: [0.87, 0.94, 0.995],
+  lavender: [0.67, 0.65, 0.95],
 }
 
 const vec3 = (rgb) => `vec3(${rgb.map((v) => v.toFixed(4)).join(', ')})`
@@ -60,26 +65,28 @@ float noise(vec2 p, vec2 period, float seed) {
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }`
 
-// The surface: small pebbles, each rounded and set against the next in a crease, bent and broken
-// up by finer ones; stronger in patches, and calmer between. Its slope goes into red (across)
-// and green (down).
+// The surface: pebbles and smaller ones among them, each rounded and set against the next in a
+// sharp crease, bent and broken up, with a fine roughness over all; stronger in patches, and
+// calmer between. Its slope goes into red (across) and green (down).
 const RELIEF = `#version 300 es
 precision highp float;
 in vec2 uv;
 out vec4 slope;
 ${NOISE}
 float height(vec2 p) {
-  vec2 bent = p + 0.005 * vec2(noise(p * 40.0, vec2(40), 1.0), noise(p * 40.0, vec2(40), 2.0));
-  float pebbles = noise(bent * vec2(62, 70), vec2(62, 70), 3.0);
-  float fine = noise(bent * 128.0, vec2(128), 4.0);
-  return sqrt(pebbles * pebbles + 0.006) + 0.5 * pebbles + 0.34 * fine;
+  vec2 bent = p + 0.0045 * vec2(noise(p * 44.0, vec2(44), 1.0), noise(p * 44.0, vec2(44), 2.0));
+  float pebbles = noise(bent * vec2(66, 74), vec2(66, 74), 3.0);
+  float small = noise(bent * vec2(118, 126), vec2(118, 126), 4.0);
+  float fine = noise(bent * 230.0, vec2(230), 7.0);
+  return sqrt(pebbles * pebbles + 0.0016) + 0.4 * pebbles
+    + 0.42 * sqrt(small * small + 0.0016) + 0.16 * small + 0.09 * fine;
 }
 void main() {
   float texel = 1.0 / ${RELIEF_SIZE}.0;
   vec2 across = vec2(texel, 0), down = vec2(0, texel);
   vec2 s = vec2(height(uv + across) - height(uv - across), height(uv + down) - height(uv - down));
-  float patches = 0.55 + 0.45 * smoothstep(-0.3, 0.3, noise(uv * 7.0, vec2(7), 6.0));
-  slope = vec4(0.5 + 0.5 * clamp(s * 1.7 * patches, -1.0, 1.0), 0, 1);
+  float patches = 0.6 + 0.4 * smoothstep(-0.3, 0.3, noise(uv * 7.0, vec2(7), 6.0));
+  slope = vec4(0.5 + 0.5 * clamp(s * 2.9 * patches, -1.0, 1.0), 0, 1);
 }`
 
 // The shapes: leaf-like, a few to a tile, in soft focus. Red is how pale each point is, green
@@ -91,9 +98,9 @@ out vec4 tone;
 ${NOISE}
 void main() {
   vec2 p = uv + 0.06 * vec2(noise(uv * 6.0, vec2(6), 11.0), noise(uv * 6.0, vec2(6), 12.0));
-  float n = noise(p * vec2(11, 8), vec2(11, 8), 13.0) + 0.3 * noise(p * vec2(19, 17), vec2(19, 17), 14.0);
+  float n = noise(p * vec2(11, 8), vec2(11, 8), 13.0) + 0.42 * noise(p * vec2(23, 19), vec2(23, 19), 14.0);
   float aqua = smoothstep(-0.2, 0.4, noise(uv * 5.0, vec2(5), 15.0));
-  tone = vec4(smoothstep(-0.56, 0.5, n), aqua, 0, 1);
+  tone = vec4(smoothstep(-0.62, 0.6, n), aqua, 0, 1);
 }`
 
 // A tile: its place on the glass (the surface is its own) and over the panel (the shapes are
@@ -109,19 +116,26 @@ uniform vec2 onPanel; // and from the panel's
 uniform vec2 panel;  // the panel's size
 void main() {
   vec2 at = uv * size;
-  vec2 bend = (texture(relief, (onWall + at) / ${RELIEF_SPAN}.0).rg * 2.0 - 1.0) * ${(BEND * 3).toFixed(1)};
-  vec2 seen = onPanel + at + bend;
+  vec2 slope = texture(relief, (onWall + at) / ${RELIEF_SPAN}.0).rg * 2.0 - 1.0;
+  vec2 straight = onPanel + at;
+  vec2 seen = straight + slope * ${(BEND * 3).toFixed(1)};
   vec2 shape = texture(shapes, seen / ${SHAPES_SPAN}.0).rg;
-  float tone = shape.r;
+  float unbent = texture(shapes, straight / ${SHAPES_SPAN}.0).r;
+  // Set against what would show there through flat glass, so each pebble's edge is crisp
+  float tone = clamp(shape.r + (shape.r - unbent) * ${CRISP.toFixed(2)}, 0.0, 1.0);
 
   vec2 place = seen / panel;
   float lavender = smoothstep(0.55, 1.1, place.x) * smoothstep(0.25, 0.95, place.y);
   vec3 mid = mix(${vec3(COLOURS.mid)}, ${vec3(COLOURS.aqua)}, shape.g);
   mid = mix(mid, ${vec3(COLOURS.lavender)}, lavender * 0.7);
   vec3 deep = mix(${vec3(COLOURS.deep)}, ${vec3(COLOURS.lavender)}, lavender * 0.85);
-  vec3 c = mix(deep, mid, smoothstep(0.02, 0.4, tone));
-  c = mix(c, ${vec3(COLOURS.light)}, smoothstep(0.34, 0.66, tone));
-  c = mix(c, ${vec3(COLOURS.pale)}, smoothstep(0.58, 0.95, tone));
+  vec3 deepest = mix(${vec3(COLOURS.deepest)}, ${vec3(COLOURS.lavender)} * vec3(0.84, 0.86, 0.98), lavender * 0.85);
+  vec3 c = mix(deepest, deep, smoothstep(0.0, 0.24, tone));
+  c = mix(c, mid, smoothstep(0.16, 0.42, tone));
+  c = mix(c, ${vec3(COLOURS.light)}, smoothstep(0.38, 0.64, tone));
+  c = mix(c, ${vec3(COLOURS.pale)}, smoothstep(0.58, 0.9, tone));
+  // The creases, a deeper blue rather than grey
+  c *= 1.0 - ${CREASE.toFixed(2)} * smoothstep(0.12, 0.8, length(slope)) * vec3(1.0, 0.62, 0.3);
   // A grain under one step of colour, so the soft parts don't band
   c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
   colour = vec4(c, 1);
