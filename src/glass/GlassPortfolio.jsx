@@ -378,7 +378,7 @@ export default function GlassPortfolio() {
   const [current, pick] = useCurrentSection(scroller)
   useFrameScrub(scroller) // the panel's frame opens with the scroll, from the wall's top
   useReveal(scroller, styles.tile) // every tile on the wall pops in as it first comes into view
-  useSmoothScroll(scroller) // Lenis, on the panel: the wall scrolls in it, not the window
+  useSmoothScroll({ scroller }) // Lenis, on the panel: the wall scrolls in it, not the window
 
   return (
     <div className={styles.page}>

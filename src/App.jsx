@@ -1,3 +1,4 @@
+import gsap from 'gsap'
 import { useRef } from 'react'
 import About from './components/About/About.jsx'
 import CaseStudy from './components/CaseStudy/CaseStudy.jsx'
@@ -18,7 +19,7 @@ import { useClickSound } from './hooks/useClickSound.js'
 import { useSmoothScroll } from './hooks/useSmoothScroll.js'
 
 export default function App() {
-  useSmoothScroll()
+  useSmoothScroll({ ticker: gsap.ticker }) // in step with the page's GSAP animations
   useClickSound()
   const projects = useRef(null)
   const gallery = useRef(null)
